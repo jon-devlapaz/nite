@@ -1,0 +1,3 @@
+[2026.12.30-01.51.01:608][ 54]LogTemp: Display: MILE send torch
+[2026.12.30-01.51.01:610][376]LogTemp: Display: MILE received torch rpc
+[2026.12.30-01.51.01:708][ 57]LogTemp: Display: MILE joined, torch confirmed and shift=12

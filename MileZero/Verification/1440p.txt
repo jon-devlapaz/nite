@@ -1,0 +1,13 @@
+[2026.12.30-01.51.02:010][  0]LogTemp: Display: MILE loaded 152347 instances, role 0
+[2026.12.30-01.51.10:281][154]LogTemp: Display: MILE stage 0 t=7.0 X=54.656 Y=79.013 Z=100.435 floor=1 lamp=0
+[2026.12.30-01.51.11:620][154]LogCore: Display: Tracing Screenshot "road" taken with size: 2560 x 1440
+[2026.12.30-01.51.14:673][227]LogTemp: Display: MILE stage 2 t=10.0 X=-4930.000 Y=-39.000 Z=133.754 floor=1 lamp=0
+[2026.12.30-01.51.14:857][227]LogCore: Display: Tracing Screenshot "sign" taken with size: 2560 x 1440
+[2026.12.30-01.51.18:882][330]LogTemp: Display: MILE stage 4 t=14.0 X=-3110.000 Y=1830.000 Z=73.928 floor=1 lamp=0
+[2026.12.30-01.51.19:099][330]LogCore: Display: Tracing Screenshot "woods" taken with size: 2560 x 1440
+[2026.12.30-01.51.23:154][433]LogTemp: Display: MILE stage 6 t=18.0 X=2190.000 Y=-273.000 Z=134.054 floor=1 lamp=0
+[2026.12.30-01.51.23:308][433]LogCore: Display: Tracing Screenshot "evening" taken with size: 2560 x 1440
+[2026.12.30-01.51.27:357][540]LogTemp: Display: MILE stage 8 t=22.0 X=-4100.000 Y=182.000 Z=123.971 floor=1 lamp=1
+[2026.12.30-01.51.27:506][540]LogCore: Display: Tracing Screenshot "night" taken with size: 2560 x 1440
+[2026.12.30-01.51.37:348][806]LogTemp: Display: MILE stage 10 t=32.0 X=-1889.789 Y=1280.613 Z=82.386 floor=1 lamp=0
+[2026.12.30-01.51.37:348][806]LogTemp: Display: MILE benchmark 191 frames 27.1 fps p95 61.76 ms
