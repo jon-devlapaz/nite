@@ -1,6 +1,7 @@
 #include "Hollow.h"
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/PlayerInput.h"
+#include "InputKeyEventArgs.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Misc/ConfigCacheIni.h"
 #include "UnrealClient.h"
@@ -283,7 +284,7 @@ void ARambler::Tick(float DT)
         if(!Vitals[0] || !Vitals[1])Vitals[3]=FMath::Max(0.f,Vitals[3]-DT*.65f);
     }
     Lamp->SetVisibility(Lit);
-    if(KnockDelay>0 && (KnockDelay-=DT)<=0)if(auto *MixState=GetWorld()->GetGameState<AHollowSky>())MixState->EmitAt(Cue(TEXT("Knuckles")),Cabin::Point[0],.79);
+    if(KnockDelay>0 && (KnockDelay-=DT)<=0)if(auto *MixState=GetWorld()->GetGameState<AHollowSky>())MixState->EmitAt(Cue(TEXT("Knuckles")),Cabin::Point[0],.88);
     if (FParse::Param(FCommandLine::Get(), TEXT("milepair")))
     {
         if (GetNetMode() == NM_Client && IsLocallyControlled() && Stage == 0 && GetWorld()->GetTimeSeconds() > 2)
@@ -316,6 +317,7 @@ void ARambler::Tick(float DT)
     auto Press = [P](FKey K) { return P->WasInputKeyJustPressed(K); };
     auto Down = [P](FKey K) { return P->IsInputKeyDown(K); };
     auto *Client = GetWorld()->GetGameViewport();
+    #include "ModalCheck.inl"
     if (!Proof && Client && Client->Viewport && P->PlayerInput && FSlateApplication::IsInitialized())
     {
         const bool Active = FSlateApplication::Get().IsActive();
@@ -326,7 +328,28 @@ void ARambler::Tick(float DT)
             GConfig->GetFloat(TEXT("Nite.Mouse"), TEXT("Sensitivity"), LookSpeed, GGameUserSettingsIni);
             LookSpeed = FMath::Clamp(LookSpeed, .1f, 5.f);
         }
-        if (Active && (!MouseReady || (Focused && !WasFocused) || Press(EKeys::LeftMouseButton)))
+        const bool Modal = Pack || Paused;
+        if (Modal != WasModal)
+        {
+            if (Modal)
+            {
+                P->SetShowMouseCursor(true);
+                FInputModeGameAndUI Mode;
+                Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+                Mode.SetHideCursorDuringCapture(false);
+                P->SetInputMode(Mode);
+                WasCaptured = false;
+            }
+            else if (Active && Focused)
+            {
+                P->SetShowMouseCursor(false);
+                P->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+                WasCaptured = false;
+            }
+            MouseReady = true;
+            WasModal = Modal;
+        }
+        else if (!Modal && Active && (!MouseReady || (Focused && !WasFocused) || Press(EKeys::LeftMouseButton)))
         {
             P->SetShowMouseCursor(false);
             P->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
@@ -341,10 +364,11 @@ void ARambler::Tick(float DT)
             GConfig->Flush(false, GGameUserSettingsIni);
             SpeedToast = 2.f;
         }
-        if (Captured != WasCaptured || Step)
-            UE_LOG(LogTemp, Display, TEXT("MILE mouse captured=%d speed=%.1f"), int(Captured), LookSpeed);
-        // Drop the first delta after capture so switching apps can't spin the camera.
-        if (Captured && WasCaptured)
+        const bool EffectiveCaptured = !Modal && Captured;
+        if (EffectiveCaptured != WasCaptured || Step)
+            UE_LOG(LogTemp, Display, TEXT("MILE mouse captured=%d speed=%.1f"), int(EffectiveCaptured), LookSpeed);
+        // Drop the first delta after capture so switching apps or closing a menu can't spin the camera.
+        if (!Modal && Captured && WasCaptured)
         {
             const double Scale = .075 * LookSpeed;
             auto Rot = P->GetControlRotation();
@@ -353,7 +377,7 @@ void ARambler::Tick(float DT)
             P->SetControlRotation(Rot);
         }
         WasFocused = Focused;
-        WasCaptured = Captured;
+        WasCaptured = EffectiveCaptured;
     }
     Pulse-=DT;Alert-=DT;
     if(auto *SkyState=GetWorld()->GetGameState<AHollowSky>()){
@@ -361,11 +385,54 @@ void ARambler::Tick(float DT)
         if((PrevLeft>60 && Left<=60)||(PrevLeft>30 && Left<=30)||(PrevLeft>0 && Left==0)){Alert=4;UGameplayStatics::PlaySound2D(this,Cue(TEXT("Alarm")),.35);}
         PrevLeft=Left;
     }
-    if(Press(EKeys::Tab)||Press(EKeys::I)||(Pack && Press(EKeys::Escape))){Pack=!Pack;UGameplayStatics::PlaySound2D(this,Cue(Pack?TEXT("Zip0"):TEXT("Zip1")),.21);return;}
+    if(Paused){
+        Watch=false;
+        if(Press(EKeys::Escape)){Paused=false;return;}
+        if(Press(EKeys::Q)){UKismetSystemLibrary::QuitGame(this,P,EQuitPreference::Quit,false);return;}
+        if(Press(EKeys::LeftMouseButton)){
+            int32 VX=0,VY=0;float MX=0,MY=0;
+            P->GetViewportSize(VX,VY);
+            if(VX>0 && VY>0 && P->GetMousePosition(MX,MY)){
+                float U=FMath::Clamp(float(VX)/1536.f,.78f,1.75f);
+                float SX=MX/U,SY=MY/U,X=float(VX)/U/2-240,Y=float(VY)/U/2-155;
+                if(SX>=X+36 && SX<=X+444){
+                    if(SY>=Y+96 && SY<=Y+146){Paused=false;return;}
+                    if(SY>=Y+160 && SY<=Y+210){UKismetSystemLibrary::QuitGame(this,P,EQuitPreference::Quit,false);return;}
+                }
+            }
+        }
+        return;
+    }
+    if(Press(EKeys::Tab)||Press(EKeys::I)||(Pack && Press(EKeys::Escape))){Pack=!Pack;Watch=false;if(Pack && Note==TEXT("Pack full   /   Tab to use supplies"))NoteTime=0;UGameplayStatics::PlaySound2D(this,Cue(Pack?TEXT("Zip0"):TEXT("Zip1")),.21);return;}
+    if(Pack && !FParse::Param(FCommandLine::Get(),TEXT("trailcheck"))){
+        Watch=false;
+        NoteTime=FMath::Max(0.f,NoteTime-DT);
+        if(Press(EKeys::One))Consume(0);
+        if(Press(EKeys::Two))Consume(1);
+        if(Press(EKeys::Three))Consume(2);
+        if(Press(EKeys::Four))Consume(3);
+        const bool LMB=Press(EKeys::LeftMouseButton),RMB=Press(EKeys::RightMouseButton),DropKey=Press(EKeys::X);
+        if(LMB||RMB||DropKey){
+            int32 VX=0,VY=0;float MX=0,MY=0;
+            P->GetViewportSize(VX,VY);
+            if(VX>0 && VY>0 && P->GetMousePosition(MX,MY)){
+                float U=FMath::Clamp(float(VX)/1536.f,.78f,1.75f);
+                float SX=MX/U,SY=MY/U,X=float(VX)/U/2-376,Y=float(VY)/U/2-227;
+                for(int J=0;J<9;J++){
+                    float A=X+26+(J%4)*177,Z=Y+68+(J/4)*61;
+                    if(SX>=A && SX<=A+169 && SY>=Z && SY<=Z+54){
+                        if(LMB && J<4)Consume(J);
+                        else if(RMB||DropKey)Drop(J);
+                        break;
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if(Press(EKeys::Escape)){Paused=true;Watch=false;return;}
     Watch=Down(EKeys::T);
-    if(Pack && !FParse::Param(FCommandLine::Get(),TEXT("trailcheck"))){if(Press(EKeys::One))Consume(0);if(Press(EKeys::Two))Consume(1);if(Press(EKeys::Three))Consume(2);if(Press(EKeys::Four))Consume(3);return;}
-    if (Press(EKeys::Escape))
-        UKismetSystemLibrary::QuitGame(this, P, EQuitPreference::Quit, false);
+    const bool Alt=Down(EKeys::LeftAlt)||Down(EKeys::RightAlt);
     if(Press(EKeys::M)){
         if(auto *Audio=GetWorld()->GetGameState<AHollowSky>()){
             Audio->MuteBirds=!Audio->MuteBirds;
@@ -386,15 +453,15 @@ void ARambler::Tick(float DT)
         SetLamp(!Lit);
         UGameplayStatics::PlaySound2D(this, Cue(TEXT("Click")), .4);
     }
-    if (Press(EKeys::One))
+    if (Alt && Press(EKeys::One))
         SetHour(10);
-    if (Press(EKeys::Two))
+    if (Alt && Press(EKeys::Two))
         SetHour(17);
-    if (Press(EKeys::Three))
+    if (Alt && Press(EKeys::Three))
         SetHour(22);
-    if (Press(EKeys::Four))
+    if (Alt && Press(EKeys::Four))
         SetHour(6);
-    if (Press(EKeys::R) || GetActorLocation().Z < -1250)
+    if ((Alt && Press(EKeys::R)) || GetActorLocation().Z < -1250)
         ReturnToRoad();
     if (Down(EKeys::LeftControl) || Down(EKeys::C))
         Crouch();
@@ -408,7 +475,7 @@ void ARambler::Tick(float DT)
     Presence(DT,Speed);
     #include "TrailCheck.inl"
     if(Press(EKeys::E)){int Id=Target();if(Id>=0)Use(Id);}
-    if(Press(EKeys::B) && HasAuthority()){
+    if(Alt && Press(EKeys::B) && HasAuthority()){
         if(TeleportTo(FVector(2300,-970,196),FRotator(0,-90,0)))P->SetControlRotation(FRotator(0,-90,0));
     }
     bool Run = Down(EKeys::LeftShift) && Vitals[3]>0 && Energy > .03 && !bIsCrouched;
@@ -522,12 +589,15 @@ void ARouteHUD::DrawHUD()
     Text(TEXT("N I T E    /    M I L E    0     +     04.3A"), 41, 33, .87, Gold);
     Text(FString::Printf(TEXT("Hollow Creek       %02d:%02d"), int(S->Hour), int(S->Hour * 60) % 60), 41, 50, 1.1, Ink);
     #include "Pack.inl"
-    DrawRect(Ink, W * .5 - 1, H * .5 - 1, 2, 2);
-    if (!P->WasCaptured || P->SpeedToast > 0.f)
+    if (!P->Pack && !P->Paused)
+        DrawRect(Ink, W * .5 - 1, H * .5 - 1, 2, 2);
+    if ((!P->Pack && !P->Paused && !P->WasCaptured) || P->SpeedToast > 0.f)
     {
         DrawRect(FLinearColor(0, 0, 0, .65), 27 * U, 86 * U, 245 * U, 32 * U);
         Text(!P->WasCaptured ? FString(TEXT("Click to capture mouse")) : FString::Printf(TEXT("Mouse speed   %.0f%%"), P->LookSpeed * 100), 41, 93, 1.f, Gold);
     }
+    if (P->Pack || P->Paused)
+        return;
     const int Id=P->Target();
     auto Caption=[&](FString Line,float Y,FLinearColor Tint){
         float TW,TH;GetTextSize(Line,TW,TH,GEngine->GetMediumFont(),U*1.07);
@@ -537,17 +607,17 @@ void ARouteHUD::DrawHUD()
     if(Id>=0)Caption(FString(TEXT("E    /    "))+P->Prompt(Id),H*.59,Ink);
     if(P->NoteTime>0 && !P->Note.IsEmpty())Caption(P->Note,H*.78,Gold);
     else if(FVector::Dist(P->GetActorLocation(),Cabin::Point[0])<980 && !(S->Bits&Cabin::Message)){
-        FString Hint=!(S->Bits&Cabin::Fuse)?TEXT("Find the fuse in the kitchen drawer"):!(S->Bits&Cabin::Power)?TEXT("Restore power at the front door panel"):TEXT("Close both doors and tune the radio after dark   [3]");
+        FString Hint=!(S->Bits&Cabin::Fuse)?TEXT("Find the fuse in the kitchen drawer"):!(S->Bits&Cabin::Power)?TEXT("Restore power at the front door panel"):TEXT("Close both doors and tune the radio after dark   [Alt+3]");
         Text(Hint,40,125,.99,Gold);
     }
     if (P->Energy < .99)
         DrawRect(Gold, 36 * U, H - 88 * U, 188 * P->Energy * U, 3 * U);
     if (P->Help && P->Elapsed < 22)
     {
-        DrawRect(FLinearColor(0, 0, 0, .61), 27 * U, H - 72 * U, 686 * U, 52 * U);
-        Text(TEXT("E  Use     F  Beam     WASD  Walk     Shift  Run     B  Cabin     R  Road     Esc  Quit"),
+        DrawRect(FLinearColor(0, 0, 0, .61), 27 * U, H - 72 * U, 780 * U, 52 * U);
+        Text(TEXT("E  Use     F  Beam     WASD  Walk     Shift  Run     Alt+B  Cabin     Alt+R  Road     Esc  Pause"),
              40, H / U - 65, .98, Ink);
-        Text(TEXT("Tab  Backpack     T  Watch     M  Birds     1-4  Time     - / +  Mouse speed     H  Controls"), 40, H / U - 45,
+        Text(TEXT("Tab / I  Backpack     T  Watch     M  Birds     Alt+1-4  Time     - / +  Mouse speed     H  Controls"), 40, H / U - 45,
              .92, Gold);
     }
 }

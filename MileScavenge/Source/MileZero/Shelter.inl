@@ -31,6 +31,8 @@ void AHollowSky::Furnish(AActor *Owner)
  if(GetNetMode()==NM_DedicatedServer)return;
  Bulb=Part<UPointLightComponent>(Owner,FVector(2200,-1612,332));
  Bulb->SetAttenuationRadius(690);Bulb->SetIntensity(4800);Bulb->SetLightColor(FLinearColor(1,.53,.21));Bulb->SetCastShadows(true);Bulb->SetVisibility(false);Bulb->RegisterComponent();
+ AlcoveBulb=Part<UPointLightComponent>(Owner,FVector(2530,-1450,295));
+ AlcoveBulb->SetAttenuationRadius(420);AlcoveBulb->SetIntensity(1400);AlcoveBulb->SetLightColor(FLinearColor(1,.55,.24));AlcoveBulb->SetCastShadows(false);AlcoveBulb->SetVisibility(false);AlcoveBulb->RegisterComponent();
 }
 void AHollowSky::Animate(float DT)
 {
@@ -47,6 +49,7 @@ void AHollowSky::Animate(float DT)
   if(J<2)Door[J]->SetCollisionEnabled(Travel[J]>.76f?ECollisionEnabled::NoCollision:ECollisionEnabled::QueryAndPhysics);
  }
  if(Bulb)Bulb->SetVisibility((Bits&Power)!=0);
+ if(AlcoveBulb)AlcoveBulb->SetVisibility((Bits&Power)!=0);
 }
 int ARambler::Target() const
 {
@@ -90,7 +93,7 @@ void ARambler::Use_Implementation(int32 Id)
  if(Id==Journal)Text=TEXT("Oct 17    /    103.7 only answers after dark. Lock both doors first.");
  if(Id==Radio){
   if(!(B&Power))Text=TEXT("No signal. Restore power at the panel by the front door.");
-  else if(S->Hour>=6 && S->Hour<18)Text=TEXT("Static. Try this frequency after dark.    [3] Night");
+  else if(S->Hour>=6 && S->Hour<18)Text=TEXT("Static. Try this frequency after dark.    [Alt+3] Night");
   else if(B&3)Text=TEXT("A whisper through the static:  'Close both doors.'");
   else {Text=TEXT("103.7    /    'You left me outside.'");Sound=2;B|=Message;}
  }
@@ -101,8 +104,8 @@ void ARambler::Feedback_Implementation(int32 Id,int32 Sound,const FString &Line)
  if(GetNetMode()==NM_DedicatedServer)return;
  if(IsLocallyControlled()){Note=Line;NoteTime=4.6f;Reach=.46f;}
  if(auto *Audio=GetWorld()->GetGameState<AHollowSky>()){
-  Audio->EmitAt(Cue(Sound==2?TEXT("Signal"):Sound==1?TEXT("Scrape"):TEXT("Click")),Cabin::Point[Id],.42);
-  if(Id<2) Audio->EmitAt(Audio->Variation(6),Cabin::Point[Id],.21,.93);
+  Audio->EmitAt(Cue(Sound==2?TEXT("Signal"):Sound==1?TEXT("Scrape"):TEXT("Click")),Cabin::Point[Id],.62);
+  if(Id<2) Audio->EmitAt(Audio->Variation(6),Cabin::Point[Id],.42,.93);
  }
  if(Sound==2)KnockDelay=3.55f;
 }

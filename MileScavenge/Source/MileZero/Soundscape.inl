@@ -36,10 +36,10 @@ void AHollowSky::SoundStart(){
     Birds->bAutoActivate=false;
     Birds->SetAttenuationSettings(Range);
     Birds->RegisterComponent();
-    Crickets=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Night")),.005);
-    Breeze=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Canopy")),.08);
-    Room=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("RoomTone")),.005);
-    Stream=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Brook")),.003);
+    Crickets=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Night")),.01f);
+    Breeze=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Canopy")),.22f);
+    Room=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("RoomTone")),.01f);
+    Stream=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Brook")),.003f);
     for(auto *C:{Birds,Crickets,Breeze,Stream})if(IsValid(C))C->SetLowPassFilterEnabled(true);
     UE_LOG(LogTemp,Display,TEXT("GROVE loaded %d variations; loops %d%d%d%d%d"),Sounds.Num(),IsValid(Birds),IsValid(Crickets),IsValid(Breeze),IsValid(Room),IsValid(Stream));
 }
@@ -51,7 +51,7 @@ void AHollowSky::EmitAt(USoundBase *Wave,FVector At,float Gain,float Pitch){
 void AHollowSky::WalkSound(ARambler *Walker,float Speed){
     if(!Range)return;
     int Surface=Woods::Surface(Walker->GetActorLocation());
-    float Force=Walker->bIsCrouched?.09f:Speed>360?.37f:.245f;
+    float Force=Walker->bIsCrouched?.20f:Speed>360?.78f:.54f;
     USoundWave *Foot=Variation(Surface);
     UGameplayStatics::PlaySound2D(this,Foot,Force,FMath::FRandRange(.95,1.045));
     UGameplayStatics::PlaySound2D(this,Variation(4),Force*(.115f+.008f*Trail::Load(Walker->Bag)),FMath::FRandRange(.85,1.15));
@@ -60,7 +60,7 @@ void AHollowSky::WalkSound(ARambler *Walker,float Speed){
 void AHollowSky::Mix(float DT,APawn *Listener){
     if(!Range || !Listener)return;
     FVector P=Listener->GetActorLocation();
-    bool Inside=FMath::Abs(P.X-2300)<438 && FMath::Abs(P.Y+1600)<341;
+    bool Inside=FMath::Abs(P.X-2300)<438 && FMath::Abs(P.Y+1600)<341 && P.Z>100 && P.Z<380;
     float Seal=Inside?1-.52f*FMath::Max(Travel[0],Travel[1]):0;
     ShelterMix=FMath::FInterpTo(ShelterMix,Seal,DT,4.f);
     const float Day=FMath::SmoothStep(5.6f,6.6f,Hour)*(1-FMath::SmoothStep(17.f,18.35f,Hour));
@@ -77,8 +77,8 @@ void AHollowSky::Mix(float DT,APawn *Listener){
     }
     float Before=Hush;Hush=FMath::Max(0.f,Hush-DT);
     if(Before>4.2f && Hush<=4.2f){
-        if(WasInside)EmitAt(Cue(TEXT("Knuckles")),EventPoint,.59,.89);
-        else EmitAt(Variation(5),EventPoint,.68,.85);
+        if(WasInside)EmitAt(Cue(TEXT("Knuckles")),EventPoint,.82,.89);
+        else EmitAt(Variation(5),EventPoint,.88,.85);
     }
     NextCall-=DT;
     if(!MuteBirds && NextCall<=0 && Day>.35f && Hush<=0 && !Birds->IsPlaying()){
@@ -102,8 +102,8 @@ void AHollowSky::Mix(float DT,APawn *Listener){
         C->SetVolumeMultiplier(.002f+V*(1-.77f*ShelterMix));
         C->SetLowPassFilterFrequency(FMath::Lerp(19000.f,1150.f,FMath::Sqrt(ShelterMix)));
     }};
-    Layer(Birds,MuteBirds?0.f:.052f*Day*Life);
-    Layer(Crickets,.16f*(1-Day)*Life);
-    Layer(Stream,.33f*Creek);Layer(Breeze,.087f+.035f*Life);
-    if(IsValid(Room))Room->SetVolumeMultiplier(.002f+.071f*ShelterMix);
+    Layer(Birds,MuteBirds?0.f:.36f*Day*Life);
+    Layer(Crickets,.38f*(1-Day)*Life);
+    Layer(Stream,.09f*Creek);Layer(Breeze,.22f+.08f*Life);
+    if(IsValid(Room))Room->SetVolumeMultiplier(.002f+((Bits&Cabin::Power)?.15f:.04f)*ShelterMix);
 }

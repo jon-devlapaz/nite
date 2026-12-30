@@ -1,19 +1,20 @@
-69 cues verified. 9 steps, 4 surfaces, no consecutive repeats. 18.97s stereo 48000 Hz; peak -17.86 dBFS; RMS -42.71 dBFS.
-[2026.12.30-03.46.13:416][  0]LogTemp: Display: GROVE loaded 65 variations; loops 11111
-[2026.12.30-03.46.23:160][132]LogTemp: Display: GROVE bird WildBird1
-[2026.12.30-03.46.23:165][132]LogTemp: Display: GROVE spatial Scrape X=2300.000 Y=-1259.000 Z=226.000
-[2026.12.30-03.46.23:165][132]LogTemp: Display: GROVE spatial Fdoor1 X=2300.000 Y=-1259.000 Z=226.000
-[2026.12.30-03.46.24:243][171]LogTemp: Display: GROVE step Fwood5
-[2026.12.30-03.46.24:816][192]LogTemp: Display: GROVE step Fwood7
-[2026.12.30-03.46.27:144][365]LogTemp: Display: GROVE spatial Scrape X=2300.000 Y=-1259.000 Z=226.000
-[2026.12.30-03.46.27:144][365]LogTemp: Display: GROVE spatial Fdoor7 X=2300.000 Y=-1259.000 Z=226.000
-[2026.12.30-03.46.29:144][519]LogTemp: Display: GROVE seal=1.00 at X=2300.000 Y=-1451.275 Z=197.495
-[2026.12.30-03.46.31:437][697]LogTemp: Display: GROVE spatial Knuckles X=2540.000 Y=-1960.000 Z=249.000
-[2026.12.30-03.46.35:452][ 49]LogTemp: Display: GROVE step Fboots6
-[2026.12.30-03.46.36:020][113]LogTemp: Display: GROVE step Fgravel6
-[2026.12.30-03.46.36:586][179]LogTemp: Display: GROVE step Fgrass6
-[2026.12.30-03.46.37:154][245]LogTemp: Display: GROVE step Fgrass4
-[2026.12.30-03.46.37:728][312]LogTemp: Display: GROVE step Fgrass0
-[2026.12.30-03.46.38:244][370]LogTemp: Display: GROVE spatial Branch3 X=-4763.611 Y=-403.676 Z=121.217
-[2026.12.30-03.46.38:294][376]LogTemp: Display: GROVE step Fgrass5
-[2026.12.30-03.46.38:862][438]LogTemp: Display: GROVE step Fgrass8
+69 cues verified. 9 steps, 4 surfaces, no consecutive repeats. 19.01s stereo 48000 Hz; peak -15.29 dBFS; RMS -38.05 dBFS.
+[2026.12.30-04.32.54:802][  0]LogTemp: Display: GROVE loaded 65 variations; loops 11111
+[2026.12.30-04.33.01:150][315]LogTemp: Display: GROVE bird WildBird7
+[2026.12.30-04.33.01:160][315]LogTemp: Display: GROVE spatial Scrape X=2300.000 Y=-1259.000 Z=226.000
+[2026.12.30-04.33.01:160][315]LogTemp: Display: GROVE spatial Fdoor4 X=2300.000 Y=-1259.000 Z=226.000
+[2026.12.30-04.33.02:222][405]LogTemp: Display: GROVE step Fwood5
+[2026.12.30-04.33.02:822][456]LogTemp: Display: GROVE step Fwood0
+[2026.12.30-04.33.05:148][655]LogTemp: Display: GROVE spatial Scrape X=2300.000 Y=-1259.000 Z=226.000
+[2026.12.30-04.33.05:148][655]LogTemp: Display: GROVE spatial Fdoor7 X=2300.000 Y=-1259.000 Z=226.000
+[2026.12.30-04.33.07:147][826]LogTemp: Display: GROVE seal=1.00 at X=2300.000 Y=-1449.232 Z=197.444
+[2026.12.30-04.33.09:467][ 25]LogTemp: Display: GROVE spatial Knuckles X=2060.000 Y=-1960.000 Z=249.000
+[2026.12.30-04.33.13:456][400]LogTemp: Display: GROVE step Fboots7
+[2026.12.30-04.33.14:032][463]LogTemp: Display: GROVE step Fgravel9
+[2026.12.30-04.33.14:597][525]LogTemp: Display: GROVE step Fgrass7
+[2026.12.30-04.33.15:164][587]LogTemp: Display: GROVE step Fgrass4
+[2026.12.30-04.33.15:739][648]LogTemp: Display: GROVE step Fgrass5
+[2026.12.30-04.33.16:264][703]LogTemp: Display: GROVE spatial Branch3 X=-4893.004 Y=-187.416 Z=121.217
+[2026.12.30-04.33.16:306][707]LogTemp: Display: GROVE step Fgrass2
+[2026.12.30-04.33.16:872][764]LogTemp: Display: GROVE step Fgrass8
+[2026.12.30-04.33.20:472][119]LogTemp: Display: GROVE bird WildBird3

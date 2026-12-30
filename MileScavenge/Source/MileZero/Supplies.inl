@@ -17,14 +17,20 @@ void AHollowSky::Scatter(AActor* Owner){
 }
 int ARambler::FindLoot()const{
  auto *S=GetWorld()->GetGameState<AHollowSky>();if(!S)return -1;
- FVector Eye=GetActorLocation()+FVector(0,0,bIsCrouched?29:77),Aim=GetControlRotation().Vector();double Best=999;int Pick=-1;
+ FVector Eye=GetActorLocation()+FVector(0,0,bIsCrouched?29:77),Aim=GetControlRotation().Vector().GetSafeNormal();
+ double BestDirect=1e9,BestCone=1e9;int DirectPick=-1,ConePick=-1;
  for(int J=0;J<Trail::Size;J++){
- auto &D=Trail::Stock[J];if(S->Taken&(1<<J) || (D.Drawer>=0 && S->Travel[D.Drawer]<.96))continue;
- FVector End=D.At+FVector(0,0,D.Kind==11?1:6),V=End-Eye;double Dist=V.Size();if(Dist>215 || Dist<1)continue;
- double Dot=V.Dot(Aim)/Dist,Score=(1-Dot)*5000+Dist*.05;if(Dot<.986 || Score>=Best)continue;
- FHitResult Hit;if(GetWorld()->LineTraceSingleByChannel(Hit,Eye,End,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)) && Hit.Distance<Dist-10)continue;
- Best=Score;Pick=J+Cabin::Count;
- }return Pick;
+  auto &D=Trail::Stock[J];if(S->Taken&(1<<J) || (D.Drawer>=0 && S->Travel[D.Drawer]<.96))continue;
+  FVector End=D.At+FVector(0,0,D.Kind==11?1:(D.Kind==1?10:6)),V=End-Eye;double Dist=V.Size();if(Dist>215 || Dist<1)continue;
+  double Along=V.Dot(Aim);if(Along<=0)continue;
+  double Dot=Along/Dist;if(Dot<.986)continue;
+  FHitResult Hit;if(GetWorld()->LineTraceSingleByChannel(Hit,Eye,End,ECC_Visibility,FCollisionQueryParams(NAME_None,false,this)) && Hit.Distance<Dist-10)continue;
+  double LineDist=FVector::CrossProduct(Aim,V).Size();
+  double HitRadius=D.Kind==1?9.5:(D.Kind==4?12.0:7.5);
+  if(LineDist<=HitRadius && Along<BestDirect){BestDirect=Along;DirectPick=J+Cabin::Count;}
+  double Score=LineDist*10.0+Along*.25;
+  if(Score<BestCone){BestCone=Score;ConePick=J+Cabin::Count;}
+ }return DirectPick>=0?DirectPick:ConePick;
 }
 void ARambler::Collect(int Index){
  auto *S=GetWorld()->GetGameState<AHollowSky>();int K=Trail::Stock[Index].Kind;
@@ -39,6 +45,10 @@ void ARambler::Collect(int Index){
 void ARambler::Notify_Implementation(const FString &Line,bool Flash){Note=Line;NoteTime=3;Reach=.46;Pulse=Flash?2:0;UGameplayStatics::PlaySound2D(this,Cue(Flash?TEXT("Filament"):TEXT("Pack")),.55);}
 void ARambler::Consume_Implementation(int32 K){
  if(K<0 || K>=4 || !Bag[K])return;
- float &V=Vitals[K];if(V>=99){Notify(TEXT("Already full"),false);return;}
+ float &V=Vitals[K];if(V>=85){Notify(TEXT("Above 85%   /   Save it"),false);return;}
  Bag[K]--;V=FMath::Min(100.f,V+55);Notify(FString(TEXT("Used    /    "))+Trail::Names[K],false);
+}
+void ARambler::Drop_Implementation(int32 K){
+ if(K<0 || K>=9 || !Bag[K])return;
+ Bag[K]--;Notify(FString(TEXT("Discarded    /    "))+Trail::Names[K],false);
 }

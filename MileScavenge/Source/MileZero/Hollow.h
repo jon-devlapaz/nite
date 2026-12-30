@@ -56,7 +56,7 @@ class AHollowSky : public AGameStateBase
     void Animate(float DT);
     UStaticMeshComponent *Moving[4]={};
     class UBoxComponent *Door[2]={};
-    class UPointLightComponent *Bulb=nullptr;
+    class UPointLightComponent *Bulb=nullptr,*AlcoveBulb=nullptr;
     float Travel[4]={};
     float Last = -20;
 };
@@ -82,10 +82,11 @@ class ARambler : public ACharacter
     UPROPERTY(Replicated) TArray<float> Vitals;
     UFUNCTION(Client,Reliable) void Notify(const FString &Line,bool Flash);
     UFUNCTION(Server,Reliable) void Consume(int32 K);
+    UFUNCTION(Server,Reliable) void Drop(int32 K);
     int FindLoot() const;
     void Collect(int Index);
     float Pulse=0,PrevLeft=-1,Alert=0;
-    bool Pack=false,Watch=false;
+    bool Pack=false,Paused=false,Watch=false,WasModal=false;
     int Target() const;
     FString Prompt(int Id) const;
     void Presence(float DT,float Speed);

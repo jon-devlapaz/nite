@@ -9,3 +9,4 @@ DerivedDataCache/
 *.xcodeproj/
 
 .releases/
+References/
