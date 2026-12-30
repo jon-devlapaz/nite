@@ -1,40 +1,40 @@
-[2026.12.30-02.53.40:600][266]LogTemp: Display: TRAIL want=2 got=2 location=X=2000.000 Y=-1710.000 Z=198.509
-[2026.12.30-02.53.40:600][266]LogTemp: Display: SHELTER used=2 bits=4
-[2026.12.30-02.53.41:522][330]LogTemp: Display: TRAIL want=7 got=7 location=X=2000.000 Y=-1710.000 Z=198.509
-[2026.12.30-02.53.41:522][330]LogTemp: Display: PICK 0 Fuse secured. Check the panel by the front door. hour 10.234
-[2026.12.30-02.53.43:044][384]LogTemp: Display: TRAIL want=9 got=9 location=X=2000.000 Y=-1710.000 Z=198.509
-[2026.12.30-02.53.43:044][384]LogTemp: Display: PICK 2 +1    /    Beans hour 10.271
-[2026.12.30-02.53.43:960][466]LogTemp: Display: TRAIL want=10 got=10 location=X=2000.000 Y=-1710.000 Z=198.509
-[2026.12.30-02.53.43:960][466]LogTemp: Display: PICK 3 +1    /    Water hour 10.307
-[2026.12.30-02.53.45:802][604]LogTemp: Display: TRAIL want=3 got=3 location=X=2560.000 Y=-1530.000 Z=200.000
-[2026.12.30-02.53.45:802][604]LogTemp: Display: SHELTER used=3 bits=140
-[2026.12.30-02.53.46:719][656]LogTemp: Display: TRAIL want=8 got=8 location=X=2560.000 Y=-1530.000 Z=200.000
-[2026.12.30-02.53.46:719][656]LogTemp: Display: PICK 1 They always knock three times. hour 10.418
-[2026.12.30-02.53.47:640][703]LogTemp: Display: TRAIL want=11 got=11 location=X=2560.000 Y=-1530.000 Z=200.000
-[2026.12.30-02.53.47:640][703]LogTemp: Display: PICK 4 +1    /    Battery hour 10.455
-[2026.12.30-02.53.50:399][845]LogTemp: Display: TRAIL want=15 got=15 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.50:399][845]LogTemp: Display: PICK 8 +30 SECONDS    /    DAYLIGHT hour 14.873
-[2026.12.30-02.53.51:316][909]LogTemp: Display: TRAIL want=14 got=14 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.51:316][909]LogTemp: Display: PICK 7 +1    /    Water hour 14.910
-[2026.12.30-02.53.52:245][976]LogTemp: Display: TRAIL want=13 got=13 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.52:245][976]LogTemp: Display: PICK 6 +1    /    Beans hour 14.947
-[2026.12.30-02.53.53:170][ 50]LogTemp: Display: TRAIL want=12 got=12 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.53:170][ 50]LogTemp: Display: PICK 5 +1    /    Lumber hour 14.984
-[2026.12.30-02.53.54:078][125]LogTemp: Display: TRAIL want=16 got=16 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.54:078][125]LogTemp: Display: PICK 9 +1    /    Cord hour 15.020
-[2026.12.30-02.53.54:996][204]LogTemp: Display: TRAIL want=17 got=17 location=X=-3080.000 Y=1770.000 Z=43.673
-[2026.12.30-02.53.54:996][204]LogTemp: Display: PICK 10 +1    /    Nails hour 15.057
-[2026.12.30-02.53.56:845][373]LogTemp: Display: TRAIL want=18 got=18 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.53.56:845][373]LogTemp: Display: PICK 11 +1    /    Battery hour 15.131
-[2026.12.30-02.53.57:779][468]LogTemp: Display: TRAIL want=19 got=19 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.53.57:779][468]LogTemp: Display: PICK 12 +1    /    Tape hour 15.168
-[2026.12.30-02.53.58:679][564]LogTemp: Display: TRAIL want=20 got=20 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.53.58:679][564]LogTemp: Display: PICK 13 +1    /    Medicine hour 15.204
-[2026.12.30-02.53.59:596][663]LogTemp: Display: TRAIL want=21 got=21 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.53.59:596][663]LogTemp: Display: PICK 14 +30 SECONDS    /    DAYLIGHT hour 14.041
-[2026.12.30-02.54.00:520][768]LogTemp: Display: TRAIL want=22 got=22 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.54.01:437][870]LogTemp: Display: TRAIL want=23 got=23 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.54.02:362][977]LogTemp: Display: TRAIL want=24 got=24 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.54.02:362][977]LogTemp: Display: TRAIL end mask=32767 load=10 food=96.0
-[2026.12.30-02.54.05:731][230]LogTemp: Display: TRAIL want=22 got=22 location=X=-3280.000 Y=2030.000 Z=158.161
-[2026.12.30-02.54.05:731][230]LogTemp: Display: PICK 15 +1    /    Amber hour 14.262
+[2026.12.30-03.30.47:493][358]LogTemp: Display: TRAIL want=2 got=2 location=X=2000.000 Y=-1710.000 Z=198.509
+[2026.12.30-03.30.47:493][358]LogTemp: Display: SHELTER used=2 bits=4
+[2026.12.30-03.30.48:409][450]LogTemp: Display: TRAIL want=7 got=7 location=X=2000.000 Y=-1710.000 Z=198.509
+[2026.12.30-03.30.48:410][450]LogTemp: Display: PICK 0 Fuse secured. Check the panel by the front door. hour 10.234
+[2026.12.30-03.30.49:952][506]LogTemp: Display: TRAIL want=9 got=9 location=X=2000.000 Y=-1710.000 Z=198.509
+[2026.12.30-03.30.49:952][506]LogTemp: Display: PICK 2 +1    /    Beans hour 10.271
+[2026.12.30-03.30.50:864][596]LogTemp: Display: TRAIL want=10 got=10 location=X=2000.000 Y=-1710.000 Z=198.509
+[2026.12.30-03.30.50:864][596]LogTemp: Display: PICK 3 +1    /    Water hour 10.307
+[2026.12.30-03.30.52:713][767]LogTemp: Display: TRAIL want=3 got=3 location=X=2560.000 Y=-1530.000 Z=200.000
+[2026.12.30-03.30.52:713][767]LogTemp: Display: SHELTER used=3 bits=140
+[2026.12.30-03.30.53:627][840]LogTemp: Display: TRAIL want=8 got=8 location=X=2560.000 Y=-1530.000 Z=200.000
+[2026.12.30-03.30.53:627][840]LogTemp: Display: PICK 1 They always knock three times. hour 10.418
+[2026.12.30-03.30.54:555][914]LogTemp: Display: TRAIL want=11 got=11 location=X=2560.000 Y=-1530.000 Z=200.000
+[2026.12.30-03.30.54:555][914]LogTemp: Display: PICK 4 +1    /    Battery hour 10.455
+[2026.12.30-03.30.57:309][170]LogTemp: Display: TRAIL want=15 got=15 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.30.57:309][170]LogTemp: Display: PICK 8 +30 SECONDS    /    DAYLIGHT hour 14.873
+[2026.12.30-03.30.58:225][272]LogTemp: Display: TRAIL want=14 got=14 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.30.58:225][272]LogTemp: Display: PICK 7 +1    /    Water hour 14.910
+[2026.12.30-03.30.59:149][365]LogTemp: Display: TRAIL want=13 got=13 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.30.59:149][365]LogTemp: Display: PICK 6 +1    /    Beans hour 14.947
+[2026.12.30-03.31.00:065][467]LogTemp: Display: TRAIL want=12 got=12 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.31.00:065][467]LogTemp: Display: PICK 5 +1    /    Lumber hour 14.984
+[2026.12.30-03.31.00:999][570]LogTemp: Display: TRAIL want=16 got=16 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.31.00:999][570]LogTemp: Display: PICK 9 +1    /    Cord hour 15.021
+[2026.12.30-03.31.01:916][670]LogTemp: Display: TRAIL want=17 got=17 location=X=-3080.000 Y=1770.000 Z=43.673
+[2026.12.30-03.31.01:916][670]LogTemp: Display: PICK 10 +1    /    Nails hour 15.058
+[2026.12.30-03.31.03:748][872]LogTemp: Display: TRAIL want=18 got=18 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.03:748][872]LogTemp: Display: PICK 11 +1    /    Battery hour 15.131
+[2026.12.30-03.31.04:665][978]LogTemp: Display: TRAIL want=19 got=19 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.04:665][978]LogTemp: Display: PICK 12 +1    /    Tape hour 15.168
+[2026.12.30-03.31.05:590][ 88]LogTemp: Display: TRAIL want=20 got=20 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.05:590][ 88]LogTemp: Display: PICK 13 +1    /    Medicine hour 15.205
+[2026.12.30-03.31.06:507][196]LogTemp: Display: TRAIL want=21 got=21 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.06:507][196]LogTemp: Display: PICK 14 +30 SECONDS    /    DAYLIGHT hour 14.041
+[2026.12.30-03.31.07:424][306]LogTemp: Display: TRAIL want=22 got=22 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.08:349][417]LogTemp: Display: TRAIL want=23 got=23 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.09:265][527]LogTemp: Display: TRAIL want=24 got=24 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.09:265][527]LogTemp: Display: TRAIL end mask=32767 load=10 food=96.0
+[2026.12.30-03.31.12:027][850]LogTemp: Display: TRAIL want=22 got=22 location=X=-3280.000 Y=2030.000 Z=158.161
+[2026.12.30-03.31.12:027][850]LogTemp: Display: PICK 15 +1    /    Amber hour 14.262

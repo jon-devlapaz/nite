@@ -1,6 +1,6 @@
-# NITE 0.4 · The Scavenger
+# NITE 0.4.3A · The Living Forest
 
-On the configured Mac double click **Play NITE v0.4.command** in the parent folder. Requires installed Unreal 5.9 and Xcode/Metal. Windowed development project, not a packaged app. The first launch can take time to compile shaders. Click into the window if needed. Use headphones.
+On the configured Mac double click **Play NITE.command** in the parent folder. Requires installed Unreal 5.9 and Xcode/Metal. Windowed development project, not a packaged app. The first launch can take time to compile shaders. Click into the window if needed. Use headphones.
 
 Hold T and turn until CAMP reads AHEAD. Cross the road and check both tables. Each bulb adds 30 seconds before sunset (at night, banked for dawn). HOME leads to the cabin. Try pressing 2 when approaching the clearing to start a 25-second sunset challenge. Time continues inside the pack.
 
@@ -28,3 +28,7 @@ Approach the front door. E slides it aside. The kitchen drawer is under the shel
 - New source art: Tools/scavenge.py (Blender background mode), Tools/chime.py (Python), SourceArt/Scavenger.blend. Run Tools/ue.sh import after generating new files.
 - Test with `Tools/ue.sh -game -shelter -trailcheck -unattended -stdout`. Checks targets in the actual world by repositioning, aiming and invoking Use; not a manual walk or multiplayer test. See Verification and Shots.
 - Session only. 10 ordinary supplies, unlimited quest items and bulbs. At zero hunger relief or hydration health falls; zero health disables sprint, not death. Crafting materials have no recipes yet. No saves, creatures or combat. Watch is a HUD, not a rigged arm. 1–4 outside inventory and B/R remain development shortcuts.
+
+### Audio pass
+
+See [source credits](Foley/CREDITS.md), [game capture](Verification/Listen.wav), [project status](../Production/STATUS.md) and [test instructions](../AGENTS.md). Run `python3 Tools/foley.py` from this folder with NumPy, SciPy and FFmpeg to regenerate the new 48 kHz sources; existing Unreal assets require explicit reimport.

@@ -77,6 +77,7 @@ template <class T> static T *Part(AActor *A, FVector P = FVector::ZeroVector)
     return C;
 }
 #include "Shelter.inl"
+#include "Soundscape.inl"
 void AHollowSky::BeginPlay()
 {
     Super::BeginPlay();
@@ -164,12 +165,7 @@ void AHollowSky::BeginPlay()
         L->SetCastShadows(true);
         L->RegisterComponent();
     }
-    if (!FParse::Param(FCommandLine::Get(), TEXT("nosound")))
-    {
-        Birds = UGameplayStatics::SpawnSound2D(this, Cue(TEXT("Day")), .26);
-        Crickets = UGameplayStatics::SpawnSound2D(this, Cue(TEXT("Night")), .01);
-        Stream = UGameplayStatics::SpawnSound2D(this, Cue(TEXT("Brook")), .01);
-    }
+    SoundStart();
 }
 void AHollowSky::Tick(float DT)
 {
@@ -180,13 +176,7 @@ void AHollowSky::Tick(float DT)
     Hour = FMath::Fmod(10.f + Shift + float(GetServerWorldTimeSeconds()) / 25.f + 48.f, 24.f);
     if (!Sun)
         return;
-    if (auto *P = UGameplayStatics::GetPlayerPawn(this, 0))
-    {
-        auto V = P->GetActorLocation();
-        if (IsValid(Stream))
-            Stream->SetVolumeMultiplier(
-                .003 + .39 * FMath::Clamp(1. - FMath::Abs(V.Y - 3400 + 300 * FMath::Sin(V.X * .00134)) / 1400, 0., 1.));
-    }
+    Mix(DT,UGameplayStatics::GetPlayerPawn(this,0));
     if (FMath::Abs(Hour - Last) < .006)
         return;
     Last = Hour;
@@ -202,10 +192,7 @@ void AHollowSky::Tick(float DT)
         FMath::Lerp(FLinearColor(.017, .031, .064), FLinearColor(.57, .36 + .25 * G, .24 + .41 * G), D));
     Mist->SetVolumetricFogEmissive(
         FMath::Lerp(FLinearColor(.00009, .00014, .00035), FLinearColor(.00073, .00090, .00097), D));
-    if (IsValid(Birds))
-        Birds->SetVolumeMultiplier(.001 + D * .33);
-    if (IsValid(Crickets))
-        Crickets->SetVolumeMultiplier(.001 + (1 - D) * .15);
+
 }
 ARambler::ARambler()
 {
@@ -296,7 +283,7 @@ void ARambler::Tick(float DT)
         if(!Vitals[0] || !Vitals[1])Vitals[3]=FMath::Max(0.f,Vitals[3]-DT*.65f);
     }
     Lamp->SetVisibility(Lit);
-    if(KnockDelay>0 && (KnockDelay-=DT)<=0)UGameplayStatics::PlaySoundAtLocation(this,Cue(TEXT("Knuckles")),Cabin::Point[0],.9);
+    if(KnockDelay>0 && (KnockDelay-=DT)<=0)if(auto *MixState=GetWorld()->GetGameState<AHollowSky>())MixState->EmitAt(Cue(TEXT("Knuckles")),Cabin::Point[0],.79);
     if (FParse::Param(FCommandLine::Get(), TEXT("milepair")))
     {
         if (GetNetMode() == NM_Client && IsLocallyControlled() && Stage == 0 && GetWorld()->GetTimeSeconds() > 2)
@@ -374,7 +361,7 @@ void ARambler::Tick(float DT)
         if((PrevLeft>60 && Left<=60)||(PrevLeft>30 && Left<=30)||(PrevLeft>0 && Left==0)){Alert=4;UGameplayStatics::PlaySound2D(this,Cue(TEXT("Alarm")),.35);}
         PrevLeft=Left;
     }
-    if(Press(EKeys::Tab)||Press(EKeys::I)||(Pack && Press(EKeys::Escape))){Pack=!Pack;UGameplayStatics::PlaySound2D(this,Cue(TEXT("Pack")),.35);return;}
+    if(Press(EKeys::Tab)||Press(EKeys::I)||(Pack && Press(EKeys::Escape))){Pack=!Pack;UGameplayStatics::PlaySound2D(this,Cue(Pack?TEXT("Zip0"):TEXT("Zip1")),.21);return;}
     Watch=Down(EKeys::T);
     if(Pack && !FParse::Param(FCommandLine::Get(),TEXT("trailcheck"))){if(Press(EKeys::One))Consume(0);if(Press(EKeys::Two))Consume(1);if(Press(EKeys::Three))Consume(2);if(Press(EKeys::Four))Consume(3);return;}
     if (Press(EKeys::Escape))
@@ -424,11 +411,11 @@ void ARambler::Tick(float DT)
         float Before = Stride;
         Stride += DT * Speed / 185;
         if (int(Before) != int(Stride))
-            UGameplayStatics::PlaySound2D(this, Cue(FMath::Abs(GetActorLocation().X-2300)<450 && FMath::Abs(GetActorLocation().Y+1600)<440?TEXT("Boards"):TEXT("Step")), bIsCrouched ? .08 : .25,
-                                          FMath::FRandRange(.81, 1.08));
+            if(auto *WorldAudio=GetWorld()->GetGameState<AHollowSky>())WorldAudio->WalkSound(this,Speed);
     }
     Eyes->SetRelativeLocation(
         FVector(0, 0, (bIsCrouched ? 29 : 77) + 1.6 * FMath::Sin(Stride * 2 * PI) * FMath::Min(1.f, Speed / 325)));
+    #include "Listen.inl"
     #include "Check.inl"
     if (Proof)
     {
@@ -522,7 +509,7 @@ void ARouteHUD::DrawHUD()
     };
     FLinearColor Ink(.93, .87, .72), Gold(.92, .58, .22);
     DrawRect(FLinearColor(0, 0, 0, .55), 27 * U, 25 * U, 245 * U, 55 * U);
-    Text(TEXT("N I T E    /    M I L E    0     +     04"), 41, 33, .87, Gold);
+    Text(TEXT("N I T E    /    M I L E    0     +     04.3A"), 41, 33, .87, Gold);
     Text(FString::Printf(TEXT("Hollow Creek       %02d:%02d"), int(S->Hour), int(S->Hour * 60) % 60), 41, 50, 1.1, Ink);
     #include "Pack.inl"
     DrawRect(Ink, W * .5 - 1, H * .5 - 1, 2, 2);

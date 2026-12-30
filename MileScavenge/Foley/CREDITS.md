@@ -1,0 +1,7 @@
+# NITE / Living Forest – sound credits
+
+Retain the credits and license links below in distributed game credits. Source files are in the adjacent folders. Registry lists derived cues, hashes, duration, RMS and source paths.
+
+- [Footsteps on different surfaces](https://opengameart.org/content/footsteps-on-different-surfaces) by congusbongus, [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Includes [footstep-wood](https://freesound.org/people/swuing/sounds/38876/), [footstep-grass](https://freesound.org/people/swuing/sounds/38874/) and [footstep-concrete](https://freesound.org/people/swuing/sounds/38873/) by swuing (CC BY 3.0) and [Gravel Footsteps](https://freesound.org/people/Ali_6868/packs/21608/) by Ali_6868 ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Preserve pack attribution on the edited gravel sounds as well.
+- [Door open, door close](https://opengameart.org/content/door-open-door-close) by Iwan Gabovitch (qubodup), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Nine FLAC originals. The doors are real room-door sounds layered under sliding movement, not dedicated sliding hardware recordings.
+- NITE modifications: mono fold-down, sample-rate conversion, high-pass filtering, trims, short fades, gain adjustment and runtime variation. The original Ogg steps are lossy; resampling does not restore missing frequencies. Wind, cabin tone, clothing, zips and branch cues synthesized by Tools/foley.py. No purchase required.

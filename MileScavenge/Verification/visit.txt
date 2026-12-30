@@ -1,0 +1,27 @@
+[2026.12.30-03.31.25:966][  0]LogTemp: Display: MILE loaded 151169 instances, role 0
+[2026.12.30-03.31.32:975][316]LogCore: Display: Tracing Screenshot "porch" taken with size: 1600 x 900
+[2026.12.30-03.31.33:746][367]LogTemp: Display: VISIT want=0 target=0 pos=X=2300.000 Y=-1150.766 Z=196.044 grounded=1
+[2026.12.30-03.31.33:746][367]LogTemp: Display: SHELTER used=0 bits=1
+[2026.12.30-03.31.34:776][445]LogTemp: Display: VISIT entered X=2300.000 Y=-1397.077 Z=197.267
+[2026.12.30-03.31.35:873][526]LogCore: Display: Tracing Screenshot "room" taken with size: 1600 x 900
+[2026.12.30-03.31.36:856][594]LogTemp: Display: VISIT want=0 target=0 pos=X=2300.000 Y=-1400.000 Z=197.495 grounded=1
+[2026.12.30-03.31.36:856][594]LogTemp: Display: SHELTER used=0 bits=0
+[2026.12.30-03.31.37:906][691]LogTemp: Display: VISIT want=2 target=2 pos=X=2000.000 Y=-1710.000 Z=198.509 grounded=1
+[2026.12.30-03.31.37:906][691]LogTemp: Display: SHELTER used=2 bits=4
+[2026.12.30-03.31.38:945][788]LogTemp: Display: VISIT want=7 target=7 pos=X=2000.000 Y=-1710.000 Z=198.509 grounded=1
+[2026.12.30-03.31.38:989][788]LogCore: Display: Tracing Screenshot "search" taken with size: 1600 x 900
+[2026.12.30-03.31.39:978][863]LogTemp: Display: VISIT want=4 target=4 pos=X=2420.000 Y=-1420.000 Z=200.000 grounded=1
+[2026.12.30-03.31.39:978][863]LogTemp: Display: SHELTER used=4 bits=388
+[2026.12.30-03.31.42:085][  9]LogTemp: Display: VISIT want=3 target=3 pos=X=2560.000 Y=-1530.000 Z=200.000 grounded=1
+[2026.12.30-03.31.42:085][  9]LogTemp: Display: SHELTER used=3 bits=396
+[2026.12.30-03.31.43:169][ 82]LogCore: Display: Tracing Screenshot "bed" taken with size: 1600 x 900
+[2026.12.30-03.31.44:167][149]LogTemp: Display: VISIT want=5 target=5 pos=X=2080.000 Y=-1500.000 Z=199.095 grounded=1
+[2026.12.30-03.31.44:168][149]LogTemp: Display: SHELTER used=5 bits=908
+[2026.12.30-03.31.45:251][219]LogCore: Display: Tracing Screenshot "radio" taken with size: 1600 x 900
+[2026.12.30-03.31.46:297][281]LogCore: Display: Tracing Screenshot "warm" taken with size: 1600 x 900
+[2026.12.30-03.31.48:310][418]LogTemp: Display: VISIT want=1 target=1 pos=X=2300.000 Y=-1800.000 Z=197.495 grounded=1
+[2026.12.30-03.31.48:311][418]LogTemp: Display: SHELTER used=1 bits=910
+[2026.12.30-03.31.50:382][613]LogTemp: Display: VISIT blocked-close open=2
+[2026.12.30-03.31.51:416][737]LogTemp: Display: VISIT exit X=2300.000 Y=-2100.754 Z=169.329 bits=910
+[2026.12.30-03.31.52:459][818]LogTemp: Display: VISIT want=6 target=6 pos=X=2100.000 Y=-1445.000 Z=200.000 grounded=1
+[2026.12.30-03.31.52:459][818]LogTemp: Display: SHELTER used=6 bits=910

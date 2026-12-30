@@ -7,3 +7,5 @@ DerivedDataCache/
 *.blend1
 *.xcworkspace/
 *.xcodeproj/
+
+.releases/

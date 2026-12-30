@@ -1,0 +1,2 @@
+[2026.12.30-03.26.30:444][191]LogCore: Display: Tracing Screenshot "night" taken with size: 2560 x 1440
+[2026.12.30-03.26.40:366][840]LogTemp: Display: MILE benchmark 474 frames 67.6 fps p95 15.28 ms

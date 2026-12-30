@@ -35,7 +35,7 @@ def batch(files):
 batch([f for f in root.iterdir() if f.suffix in (".jpg", ".png", ".wav")])
 for f in root.glob("*.wav"):
     s = load(f.stem)
-    s.set_editor_property("looping", f.stem in ("Day", "Night", "Brook"))
+    s.set_editor_property("looping", f.stem in ("Day", "Night", "Brook", "Canopy", "RoomTone"))
     save(s)
 def node(k, x=-450, y=0, **kw):
     o = me.create_material_expression(

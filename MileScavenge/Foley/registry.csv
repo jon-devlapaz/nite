@@ -1,0 +1,61 @@
+cue,source,credit,license,seconds,rms_dbfs,sha256
+Fgrass0,Foley/grass/0.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.9,a93ba011976075f4517560f82645df95d7581b31103e4dcf86024ce27a4bf552
+Fgrass1,Foley/grass/1.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.4,0268e259e030bed01a5f1f8b33e53391a668eb1f672e676e6085bafcef54e424
+Fgrass2,Foley/grass/2.ogg,congusbongus + swuing,CC BY 3.0,0.243,-18.3,86c0b7a882f87edbb720fddfd088965d227409b1762395fdadcc4580cc06a474
+Fgrass3,Foley/grass/3.ogg,congusbongus + swuing,CC BY 3.0,0.243,-18.0,bf2309e6c173d4282023151f4af210c3ab40b6baf8d1f2b876585c110f059d31
+Fgrass4,Foley/grass/4.ogg,congusbongus + swuing,CC BY 3.0,0.243,-18.2,a3348f408de21c2429e0c8ba7c7097dd7d8e13e9deab08c4cf27037d8e302693
+Fgrass5,Foley/grass/5.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.3,97233f1454e200276260e6c1ce3d008489d0b5d955958ed99c7232ac409e4cb1
+Fgrass6,Foley/grass/6.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.7,9acb3daa29ea4be5bc6e7ae8120fd1e5a1f112a33e7b7e81041ff0e346167957
+Fgrass7,Foley/grass/7.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.2,59c87296ae2adb1e676b379ca2126393d3dc4aa5dc1e52377e1209cd8f39c3f5
+Fgrass8,Foley/grass/8.ogg,congusbongus + swuing,CC BY 3.0,0.243,-17.3,4eb40ea1f1d29def9ae18060a2b84e2fdd4f47f889bbc8acfbbf5ef4601154ba
+Fwood0,Foley/wood/0.ogg,congusbongus + swuing,CC BY 3.0,0.228,-18.6,5921c27f85a41fedcfba7f62e82753b670ccd9f965a046b3667971f71b65e48e
+Fwood1,Foley/wood/1.ogg,congusbongus + swuing,CC BY 3.0,0.223,-18.4,7e7666d974513a7eac7527b891be88231360fe783f395babc9bc9f76fdf4da2f
+Fwood2,Foley/wood/2.ogg,congusbongus + swuing,CC BY 3.0,0.234,-18.8,e42329b6f72a0b482e2e50ac9824aba7ee9fe5a3e0062ce167707c239bde9e53
+Fwood3,Foley/wood/3.ogg,congusbongus + swuing,CC BY 3.0,0.218,-18.3,ec5d7e7a2de7983c074eaad7e77fecbfad4aac25017ac29a815c4a57edc91c34
+Fwood4,Foley/wood/4.ogg,congusbongus + swuing,CC BY 3.0,0.238,-18.9,892531f1f5a846ad771af620014c30673dddfa202876a42b2694945afe866265
+Fwood5,Foley/wood/5.ogg,congusbongus + swuing,CC BY 3.0,0.216,-18.2,a72d966c3734805c381b1ac182f995f77c105829c62e06f783c4affbe40a4277
+Fwood6,Foley/wood/6.ogg,congusbongus + swuing,CC BY 3.0,0.223,-18.7,8d7b1fecfc1e42a528d2b78d231510e070e631793f612ae61d81e89cc90073ed
+Fwood7,Foley/wood/7.ogg,congusbongus + swuing,CC BY 3.0,0.215,-18.2,76b658ae292e04725d34ea6c33e84ba9769c08004564839f96592d3af1e53f8d
+Fwood8,Foley/wood/8.ogg,congusbongus + swuing,CC BY 3.0,0.225,-18.8,88327fd2e46eadddd4b626e2936cc56f7058748ea985901a74f90bb021fb5887
+Fgravel0,Foley/gravel/0.ogg,congusbongus + Ali_6868,CC BY 3.0,0.186,-22.7,380f8fa8c9b45e7090b36e09c2dec1ba4206bcd8a41326a79406d6290723d913
+Fgravel1,Foley/gravel/1.ogg,congusbongus + Ali_6868,CC BY 3.0,0.104,-16.8,cee68e563084c9bba2bcf542e026a198411019e2ff5ede1c05fd834c3299743e
+Fgravel2,Foley/gravel/2.ogg,congusbongus + Ali_6868,CC BY 3.0,0.248,-20.1,820ad72d9f50a1347bfb3b66fca7988000e3f5bca4dfda5bde810a67b37ecf1d
+Fgravel3,Foley/gravel/3.ogg,congusbongus + Ali_6868,CC BY 3.0,0.155,-22.2,e4b74c9ed33eb5a30a002c7ddcf7f245578768ff31a5a33cd00a129a11014542
+Fgravel4,Foley/gravel/4.ogg,congusbongus + Ali_6868,CC BY 3.0,0.241,-23.2,a9c10c8d82994868112dabf692dc789dda6e7aea4c97bd05adf07e5c4c423283
+Fgravel5,Foley/gravel/5.ogg,congusbongus + Ali_6868,CC BY 3.0,0.227,-21.4,a82c856e9b23be22cabfdb7868fdc603f0b5208e1c3b9fe09d3af4d60424a20e
+Fgravel6,Foley/gravel/6.ogg,congusbongus + Ali_6868,CC BY 3.0,0.188,-20.8,14ec5dfcb8c4466277268e2a9b4f2a2f5e280a9ca15bfe3b1e5f4b7f18f12ec5
+Fgravel7,Foley/gravel/7.ogg,congusbongus + Ali_6868,CC BY 3.0,0.23,-22.0,8d88c1d59e2bfe32d94cee5766fc5ece3c918b4328aab59470a2b09c59466125
+Fgravel8,Foley/gravel/8.ogg,congusbongus + Ali_6868,CC BY 3.0,0.192,-19.4,82d3b86055d9d09d2df6fadcd3035a010aa096af36a1f8bd54be102d6472da80
+Fgravel9,Foley/gravel/9.ogg,congusbongus + Ali_6868,CC BY 3.0,0.204,-18.9,97ed0f9ac7da74f655af4f0874f2ae50032e7b66028caa95e67997d5b2ed4b47
+Fboots0,Foley/boots/0.ogg,congusbongus + swuing,CC BY 3.0,0.11,-18.9,7773e7953adbcdb10f2df5647e5972b0025787483e3007f5900f52646838bdc6
+Fboots1,Foley/boots/1.ogg,congusbongus + swuing,CC BY 3.0,0.108,-18.7,b82fe658339b49bbb7240b1c4af6b1cf22cce29afd708bbdaf0c281a229f0a4d
+Fboots2,Foley/boots/2.ogg,congusbongus + swuing,CC BY 3.0,0.112,-18.6,18a9b8006229243c67e0d779d24666b3f138cf0d9ef4cb5110769de86324e270
+Fboots3,Foley/boots/3.ogg,congusbongus + swuing,CC BY 3.0,0.106,-18.7,23dd10f538fb1896695044d9873e3ae1192b81cbf481e63710f6cc8522b2e0c7
+Fboots4,Foley/boots/4.ogg,congusbongus + swuing,CC BY 3.0,0.115,-18.5,308556e18150d34ba2162e0e45270c842425a9f3b64e278003681f19d4d281ba
+Fboots5,Foley/boots/5.ogg,congusbongus + swuing,CC BY 3.0,0.104,-19.0,900489df6574a5809aa732ae6f6ffe1796955dd5878037d778decba098b70e91
+Fboots6,Foley/boots/6.ogg,congusbongus + swuing,CC BY 3.0,0.117,-18.8,9d54d035748c2e28b43adc5017e6028c3c42ec31fb102c03627c62ef7d33aa8f
+Fboots7,Foley/boots/7.ogg,congusbongus + swuing,CC BY 3.0,0.102,-19.0,7f727cc21fd4a323778ff5aa7949f445567d66538814ae16bd00ad9ae8841103
+Fboots8,Foley/boots/8.ogg,congusbongus + swuing,CC BY 3.0,0.119,-18.4,85f35bad15bcb6b2ff5997ff9840f6e58bff2f0be9f3c649b67660600272abac
+Fdoor0,Foley/door/door-01.flac,Iwan Gabovitch,CC0,0.587,-22.1,8ad750a612144b404c1566be6a8cecc129e3e59e8f48ddf92634b903a75cec1f
+Fdoor1,Foley/door/door-02.flac,Iwan Gabovitch,CC0,0.39,-24.3,5aef048a0c27d2a35f75fbedc9ed7023fe175dc79951f4e66e89ca273efae342
+Fdoor2,Foley/door/door-03.flac,Iwan Gabovitch,CC0,0.32,-22.8,bc5f6e5c0d0491bf7fb7c05241dc8c4d9edb6c1429783cbd00f68812cee5cf2e
+Fdoor3,Foley/door/door-04.flac,Iwan Gabovitch,CC0,0.527,-21.2,87d67d6cdc2bcc5b06ddafc71f2ad715e29590b5fde5f1d2c988822d61cc9e34
+Fdoor4,Foley/door/door-05.flac,Iwan Gabovitch,CC0,0.302,-19.4,1da716e504585037e0d03ba97917dd761fbfaf055a132e52403769f417cdab7d
+Fdoor5,Foley/door/door-06.flac,Iwan Gabovitch,CC0,0.796,-24.3,f16b6485726c2d448df43d34db25f2b3be35b210ed989b3aa4ebce51badaa30c
+Fdoor6,Foley/door/door-07.flac,Iwan Gabovitch,CC0,0.577,-21.1,9caa14fdfcc6b15908bf4f34c06b6c68f6e6b502002a65e018a0f9740b8b95ee
+Fdoor7,Foley/door/door-08.flac,Iwan Gabovitch,CC0,0.595,-24.3,4badabe9adf600e0caa54f88835d4d3cb5ef4b5c1cb725f651dec9946e70bb7b
+Fdoor8,Foley/door/door-09.flac,Iwan Gabovitch,CC0,0.436,-24.5,65f55ec3429998e8f21bf2bdae96217365c628ce4cd5e97a234b71446335f416
+Canopy,Original synthesis,NITE,Original,30.0,-19.9,71b04a49158f4905edfa7ca0d19978f823148aa3461a9a783011b0014dc580d2
+RoomTone,Original synthesis,NITE,Original,14.0,-15.9,ccb3448732ecca9c0856a2d623dd683e284ae6a0586e321b93d60b20bc659c00
+Fabric0,Original synthesis,NITE,Original,0.24,-18.6,d87a89b8dbb6c3796361da100b453cb534198667d52287f163aaf0b6728f9d78
+Branch0,Original synthesis,NITE,Original,0.24,-23.0,b6a8d06fa8afb615b86fa2708fd6698dce6f76253111601f445b95dc389f41cc
+Fabric1,Original synthesis,NITE,Original,0.24,-17.5,30ae9064c76c3225e46f72a295d45a88a3609f9ef5bc502bb514cdfb853e3ebb
+Branch1,Original synthesis,NITE,Original,0.24,-25.2,b9a4a2d6554ef8763d6f92d7beed11fff5f034d7452f52d1b71cad87b12387b0
+Fabric2,Original synthesis,NITE,Original,0.24,-19.9,794f79e45ce5f1c0b033d2ec995056f3cf0418cb41b6eaa2d8c2fce54848d6dc
+Branch2,Original synthesis,NITE,Original,0.24,-25.5,c521629aea821fa2bbea687626b03800b315284405013608bebf0ce67d160239
+Fabric3,Original synthesis,NITE,Original,0.24,-19.4,d94bbead5dab92c24d4a95435803653be05e05b0b219c693a2b621e5f8093606
+Branch3,Original synthesis,NITE,Original,0.24,-25.4,3d6b40e50f851a89c04c160b085f2d0db21f875da98aea09c9f5abbc9844ef85
+Fabric4,Original synthesis,NITE,Original,0.24,-20.5,1990c7eb89a7482fdfadb9d0b5e2d27fdbb5d379860e09e1538d49a6847c9db1
+Branch4,Original synthesis,NITE,Original,0.24,-23.7,6ed3a144941788045387dacd59da75d08938c8c5f770e3ae8d860d069d2498a2
+Zip0,Original synthesis,NITE,Original,0.46,-20.1,13e687ab9be96048c9597bb3b1688fdfdd5974b2235d36c472ad96d932dfe9f1
+Zip1,Original synthesis,NITE,Original,0.46,-20.2,05dc2e6bf297002e49e9205cf1c8d754916ed10c21fd26e7e278ab397ac967ec

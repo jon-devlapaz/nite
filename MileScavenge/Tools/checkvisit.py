@@ -10,7 +10,7 @@ assert 'blocked-close open=2' in log
 assert float(re.search(r'VISIT entered .*?Y=(-?[.\d]+)',log)[1])<-1295
 assert float(re.search(r'VISIT exit .*?Y=(-?[.\d]+)',log)[1])<-2000
 im=Image.new('RGB',(1630,1510),'#101412');d=ImageDraw.Draw(im);font=ImageFont.truetype('/System/Library/Fonts/Menlo.ttc',23)
-d.text((20,20),'N I T E     /     03     +     THE LAST BROADCAST                                      HOLLOW CREEK',fill='#efcb83',font=font)
+d.text((20,20),'N I T E     /     04.3A  +     THE LIVING FOREST                                      HOLLOW CREEK',fill='#efcb83',font=font)
 for j,name in enumerate(['porch','room','search','bed','radio','warm']):
  view=Image.open(path/(name+'.png')).convert('RGB');assert view.width==1600
  im.paste(view.resize((800,450),Image.Resampling.LANCZOS),(10+810*(j%2),68+480*(j//2)))

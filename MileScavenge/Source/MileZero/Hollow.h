@@ -35,6 +35,18 @@ class AHollowSky : public AGameStateBase
     UDirectionalLightComponent *Sun = nullptr;
     USkyLightComponent *Sky = nullptr;
     class UExponentialHeightFogComponent *Mist = nullptr;
+    UPROPERTY() TMap<FString,TObjectPtr<class USoundWave>> Sounds;
+    UPROPERTY() TObjectPtr<class USoundAttenuation> Range;
+    int Previous[7]={};
+    float MixTime=0,ShelterMix=0,EventIn=14,Hush=0;
+    bool WasInside=false;
+    FVector EventPoint=FVector::ZeroVector;
+    USoundWave *Variation(int Group);
+    void SoundStart();
+    void WalkSound(class ARambler *Walker,float Speed);
+    void Mix(float DT,APawn *Listener);
+    void EmitAt(class USoundBase *Wave,FVector At,float Gain,float Pitch=1);
+    UAudioComponent *Breeze=nullptr,*Room=nullptr;
     UAudioComponent *Birds = nullptr, *Crickets = nullptr, *Stream = nullptr;
     UPROPERTY(Replicated) int32 Bits=0;
     void Furnish(AActor *Owner);

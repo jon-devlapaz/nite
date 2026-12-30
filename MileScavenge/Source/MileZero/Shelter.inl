@@ -100,7 +100,10 @@ void ARambler::Feedback_Implementation(int32 Id,int32 Sound,const FString &Line)
 {
  if(GetNetMode()==NM_DedicatedServer)return;
  if(IsLocallyControlled()){Note=Line;NoteTime=4.6f;Reach=.46f;}
- UGameplayStatics::PlaySoundAtLocation(this,Cue(Sound==2?TEXT("Signal"):Sound==1?TEXT("Scrape"):TEXT("Click")),Cabin::Point[Id],.48);
+ if(auto *Audio=GetWorld()->GetGameState<AHollowSky>()){
+  Audio->EmitAt(Cue(Sound==2?TEXT("Signal"):Sound==1?TEXT("Scrape"):TEXT("Click")),Cabin::Point[Id],.42);
+  if(Id<2) Audio->EmitAt(Audio->Variation(6),Cabin::Point[Id],.21,.93);
+ }
  if(Sound==2)KnockDelay=3.55f;
 }
 void ARambler::Presence(float DT,float Speed)
