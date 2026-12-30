@@ -7,6 +7,8 @@ Follow the center lines past the wagon toward the bend. Look left for porch ligh
 | Input | Action |
 |---|---|
 | Mouse, WASD | Look and walk |
+| Click inside game | Capture pointer; Cmd-Tab to switch apps |
+| Minus / equals (+) | Adjust mouse sensitivity, saved locally |
 | Left Shift, C or left Ctrl, Space | Sprint, crouch, jump |
 | F | Toggle flashlight |
 | 1 / 2 / 3 / 4 | Morning / late afternoon / night / sunrise (solo or host) |

@@ -51,6 +51,8 @@ class ARambler : public ACharacter
     UPROPERTY() class USpotLightComponent *Lamp;
     float Energy = 1, Elapsed = 0, Stride = 0;
     bool Help = true, Proof = false;
+    float LookSpeed = 1.f, SpeedToast = 0.f;
+    bool MouseReady = false, WasFocused = false, WasCaptured = false;
     TArray<float> Times;
     int32 Stage = 0;
 };

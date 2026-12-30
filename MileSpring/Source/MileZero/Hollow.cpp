@@ -1,4 +1,9 @@
 #include "Hollow.h"
+#include "Engine/GameViewportClient.h"
+#include "GameFramework/PlayerInput.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Misc/ConfigCacheIni.h"
+#include "UnrealClient.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Net/UnrealNetwork.h"
 #include "Camera/CameraComponent.h"
@@ -301,12 +306,46 @@ void ARambler::Tick(float DT)
     Elapsed += DT;
     auto Press = [P](FKey K) { return P->WasInputKeyJustPressed(K); };
     auto Down = [P](FKey K) { return P->IsInputKeyDown(K); };
-    float X, Y;
-    P->GetInputMouseDelta(X, Y);
-    auto Rot = P->GetControlRotation();
-    Rot.Yaw += X * .105;
-    Rot.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rot.Pitch) - Y * .105, -86., 86.);
-    P->SetControlRotation(Rot);
+    auto *Client = GetWorld()->GetGameViewport();
+    if (!Proof && Client && Client->Viewport && P->PlayerInput && FSlateApplication::IsInitialized())
+    {
+        const bool Active = FSlateApplication::Get().IsActive();
+        const bool Focused = Active && Client->Viewport->HasFocus();
+        const bool Captured = Focused && Client->Viewport->HasMouseCapture();
+        if (!MouseReady)
+        {
+            GConfig->GetFloat(TEXT("Nite.Mouse"), TEXT("Sensitivity"), LookSpeed, GGameUserSettingsIni);
+            LookSpeed = FMath::Clamp(LookSpeed, .1f, 5.f);
+        }
+        if (Active && (!MouseReady || (Focused && !WasFocused) || Press(EKeys::LeftMouseButton)))
+        {
+            P->SetShowMouseCursor(false);
+            P->SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false));
+            MouseReady = true;
+        }
+        SpeedToast = FMath::Max(0.f, SpeedToast - DT);
+        int Step = int(Press(EKeys::Equals) || Press(EKeys::Add)) - int(Press(EKeys::Hyphen) || Press(EKeys::Subtract));
+        if (Step && Focused)
+        {
+            LookSpeed = FMath::Clamp(LookSpeed + .1f * Step, .1f, 5.f);
+            GConfig->SetFloat(TEXT("Nite.Mouse"), TEXT("Sensitivity"), LookSpeed, GGameUserSettingsIni);
+            GConfig->Flush(false, GGameUserSettingsIni);
+            SpeedToast = 2.f;
+        }
+        if (Captured != WasCaptured || Step)
+            UE_LOG(LogTemp, Display, TEXT("MILE mouse captured=%d speed=%.1f"), int(Captured), LookSpeed);
+        // Drop the first delta after capture so switching apps can't spin the camera.
+        if (Captured && WasCaptured)
+        {
+            const double Scale = .075 * LookSpeed;
+            auto Rot = P->GetControlRotation();
+            Rot.Yaw += P->PlayerInput->GetRawKeyValue(EKeys::MouseX) * Scale;
+            Rot.Pitch = FMath::Clamp(FRotator::NormalizeAxis(Rot.Pitch) - P->PlayerInput->GetRawKeyValue(EKeys::MouseY) * Scale, -86., 86.);
+            P->SetControlRotation(Rot);
+        }
+        WasFocused = Focused;
+        WasCaptured = Captured;
+    }
     if (Press(EKeys::Escape))
         UKismetSystemLibrary::QuitGame(this, P, EQuitPreference::Quit, false);
     if (Press(EKeys::H))
@@ -448,6 +487,11 @@ void ARouteHUD::DrawHUD()
     Text(TEXT("N I T E    /    M I L E    0     +     02"), 41, 33, .87, Gold);
     Text(FString::Printf(TEXT("Hollow Creek       %02d:%02d"), int(S->Hour), int(S->Hour * 60) % 60), 41, 50, 1.1, Ink);
     DrawRect(Ink, W * .5 - 1, H * .5 - 1, 2, 2);
+    if (!P->WasCaptured || P->SpeedToast > 0.f)
+    {
+        DrawRect(FLinearColor(0, 0, 0, .65), 27 * U, 86 * U, 245 * U, 32 * U);
+        Text(!P->WasCaptured ? FString(TEXT("Click to capture mouse")) : FString::Printf(TEXT("Mouse speed   %.0f%%"), P->LookSpeed * 100), 41, 93, 1.f, Gold);
+    }
     if (P->Energy < .99)
         DrawRect(Gold, 36 * U, H - 88 * U, 188 * P->Energy * U, 3 * U);
     if (P->Help && P->Elapsed < 22)
@@ -455,7 +499,7 @@ void ARouteHUD::DrawHUD()
         DrawRect(FLinearColor(0, 0, 0, .61), 27 * U, H - 72 * U, 686 * U, 52 * U);
         Text(TEXT("WASD  Walk     Shift  Run     C  Crouch     Space  Jump     F  Light     R  Return     Esc  Quit"),
              40, H / U - 65, .98, Ink);
-        Text(TEXT("1  Morning      2  Dusk      3  Night      4  Dawn        /        H  Controls"), 40, H / U - 45,
+        Text(TEXT("1  Morning      2  Dusk      3  Night      4  Dawn      - / +  Mouse speed      H  Controls"), 40, H / U - 45,
              .92, Gold);
     }
 }
