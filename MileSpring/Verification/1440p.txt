@@ -1,0 +1,14 @@
+LogConfig: Set CVar [[r.ScreenPercentage:90]]
+[2026.12.30-02.05.06:564][  0]LogTemp: Display: MILE loaded 151169 instances, role 0
+[2026.12.30-02.05.15:323][178]LogTemp: Display: MILE stage 0 t=7.1 X=-5400.000 Y=49.000 Z=121.217 floor=1 lamp=0
+[2026.12.30-02.05.17:866][178]LogCore: Display: Tracing Screenshot "road" taken with size: 2560 x 1440
+[2026.12.30-02.05.20:991][241]LogTemp: Display: MILE stage 2 t=10.1 X=-4930.000 Y=-39.000 Z=133.754 floor=1 lamp=0
+[2026.12.30-02.05.21:163][241]LogCore: Display: Tracing Screenshot "sign" taken with size: 2560 x 1440
+[2026.12.30-02.05.25:231][331]LogTemp: Display: MILE stage 4 t=14.0 X=-3110.000 Y=1830.000 Z=73.928 floor=1 lamp=0
+[2026.12.30-02.05.25:406][331]LogCore: Display: Tracing Screenshot "woods" taken with size: 2560 x 1440
+[2026.12.30-02.05.29:584][419]LogTemp: Display: MILE stage 6 t=18.0 X=2190.000 Y=-273.000 Z=134.054 floor=1 lamp=0
+[2026.12.30-02.05.29:772][419]LogCore: Display: Tracing Screenshot "evening" taken with size: 2560 x 1440
+[2026.12.30-02.05.33:913][519]LogTemp: Display: MILE stage 8 t=22.0 X=-4100.000 Y=182.000 Z=123.971 floor=1 lamp=1
+[2026.12.30-02.05.34:047][519]LogCore: Display: Tracing Screenshot "night" taken with size: 2560 x 1440
+[2026.12.30-02.05.44:353][798]LogTemp: Display: MILE stage 10 t=32.0 X=-1793.921 Y=893.305 Z=62.586 floor=1 lamp=0
+[2026.12.30-02.05.44:354][798]LogTemp: Display: MILE benchmark 201 frames 28.5 fps p95 73.41 ms
