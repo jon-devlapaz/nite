@@ -32,3 +32,5 @@ Approach the front door. E slides it aside. The kitchen drawer is under the shel
 ### Audio pass
 
 See [source credits](Foley/CREDITS.md), [game capture](Verification/Listen.wav), [project status](../Production/STATUS.md) and [test instructions](../AGENTS.md). Run `python3 Tools/foley.py` from this folder with NumPy, SciPy and FFmpeg to regenerate the new 48 kHz sources; existing Unreal assets require explicit reimport.
+
+Bird calls: **M** toggles daytime birds independently of all other sounds. Saved across sessions.

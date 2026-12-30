@@ -38,6 +38,12 @@ for i in range(5):
 for j in range(2):
  t=np.arange(22100)/S;u=t/t[-1];env=np.sin(np.pi*u)**1.3;tooth=np.maximum(0,np.sin(2*np.pi*(22*u+15*u**2)))**5
  y=(.3+tooth)*noise(len(t),800,5800)+.72*noise(len(t),270,660);emit('Zip'+str(j),env*(y if j else y[::-1]))
-with open('Foley/registry.csv','w') as f:
+# Split real birds at quiet gaps. Soften close, bright calls for a distant canopy.
+birds=np.frombuffer(subprocess.check_output('ffmpeg -v error -i Foley/birds.ogg -ac 1 -ar 48000 -f f32le -'.split()),dtype='<f4')
+for i,(start,end) in enumerate([(0,4.85),(4.87,7.63),(7.64,10.92),(10.93,14.2),(14.42,17.69),(18.75,20.9),(21.25,22.3),(24.42,28.19),(28.28,30.4)]):
+ y=signal.sosfilt(signal.butter(2,[540,5950],btype='band',fs=S,output='sos'),birds[int(start*S):int(end*S)])
+ y[:6000]*=np.linspace(0,1,6000);y[-8200:]*=np.linspace(1,0,8200)
+ emit('WildBird'+str(i),y,'Foley/birds.ogg','isaiah658','CC0')
+with open('Foley/registry.csv' ,'w') as f:
  w=csv.writer(f);w.writerow(['cue','source','credit','license','seconds','rms_dbfs','sha256']);w.writerows(rows)
 print(len(rows),'48k assets');print([(r[0],r[4],r[5]) for r in rows[:46]])

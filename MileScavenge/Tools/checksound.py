@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 log=Path(sys.argv[1]).read_text(errors='replace')
-assert 'GROVE loaded 56 variations; loops 11111' in log
+assert 'GROVE loaded 65 variations; loops 11111' in log
 assert 'GROVE seal=1.00' in log
 for event in ['Fdoor','Knuckles','Branch']:
     assert 'GROVE spatial '+event in log, event
@@ -12,7 +12,7 @@ steps=re.findall(r'GROVE step (F\w+)',log)
 assert all(a!=b for a,b in zip(steps,steps[1:]))
 assert {s.rstrip('0123456789') for s in steps}=={'Fboots','Fwood','Fgrass','Fgravel'}
 rows=list(csv.DictReader(open('Foley/registry.csv')))
-assert len(rows)==60
+assert len(rows)==69
 for row in rows:
     key=row['cue'];f=Path('SourceArt',key+'.wav')
     assert hashlib.sha256(f.read_bytes()).hexdigest()==row['sha256'],key

@@ -26,7 +26,16 @@ void AHollowSky::SoundStart(){
     Range=NewObject<USoundAttenuation>(this);
     auto &A=Range->Attenuation;
     A.bSpatialize=true;A.bAttenuate=true;A.AttenuationShapeExtents=FVector(195,0,0);A.FalloffDistance=1340;
-    Birds=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Day")),.24);
+    GConfig->GetBool(TEXT("Nite.Audio"),TEXT("MuteBirds"),MuteBirds,GGameUserSettingsIni);
+    for(int I=0;I<9;I++){
+        FString Key=FString::Printf(TEXT("WildBird%d"),I);
+        Sounds.Add(Key,Cue(Key));
+    }
+    Birds=NewObject<UAudioComponent>(this);
+    AddInstanceComponent(Birds);
+    Birds->bAutoActivate=false;
+    Birds->SetAttenuationSettings(Range);
+    Birds->RegisterComponent();
     Crickets=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Night")),.005);
     Breeze=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("Canopy")),.08);
     Room=UGameplayStatics::SpawnSound2D(this,Cue(TEXT("RoomTone")),.005);
@@ -71,6 +80,21 @@ void AHollowSky::Mix(float DT,APawn *Listener){
         if(WasInside)EmitAt(Cue(TEXT("Knuckles")),EventPoint,.59,.89);
         else EmitAt(Variation(5),EventPoint,.68,.85);
     }
+    NextCall-=DT;
+    if(!MuteBirds && NextCall<=0 && Day>.35f && Hush<=0 && !Birds->IsPlaying()){
+        // Without replacement; skip the most recent call across bag boundaries.
+        if(Calls.IsEmpty())for(int I=0;I<9;I++)Calls.Add(I);
+        int Pick=FMath::RandHelper(Calls.Num());
+        auto CallAt=[&](int I){return Sounds.FindRef(FString::Printf(TEXT("WildBird%d"),Calls[I])).Get();};
+        if(Calls.Num()>1 && Birds->GetSound()==CallAt(Pick))Pick=(Pick+1)%Calls.Num();
+        auto *Clip=CallAt(Pick);Calls.RemoveAtSwap(Pick);
+        if(Clip){
+            FVector Offset=FVector(FMath::FRandRange(590.f,990.f),0,390).RotateAngleAxis(FMath::FRandRange(0.f,360.f),FVector::UpVector);
+            Birds->SetWorldLocation(P+Offset);Birds->SetSound(Clip);Birds->Play();
+            if(Woods::Testing())UE_LOG(LogTemp,Display,TEXT("GROVE bird %s"),*Clip->GetName());
+        }
+        NextCall=FMath::FRandRange(12.f,29.f);
+    }
     MixTime-=DT;if(MixTime>0)return;MixTime=.033f;
     float Life=1-.94f*FMath::SmoothStep(0.f,2.5f,Hush)*(1-FMath::SmoothStep(5.3f,7.5f,Hush));
     float Creek=FMath::Clamp(1.-FMath::Abs(P.Y-3400+300*FMath::Sin(P.X*.00134))/1400,0.,1.);
@@ -78,7 +102,8 @@ void AHollowSky::Mix(float DT,APawn *Listener){
         C->SetVolumeMultiplier(.002f+V*(1-.77f*ShelterMix));
         C->SetLowPassFilterFrequency(FMath::Lerp(19000.f,1150.f,FMath::Sqrt(ShelterMix)));
     }};
-    Layer(Birds,.29f*Day*Life);Layer(Crickets,.16f*(1-Day)*Life);
+    Layer(Birds,MuteBirds?0.f:.052f*Day*Life);
+    Layer(Crickets,.16f*(1-Day)*Life);
     Layer(Stream,.33f*Creek);Layer(Breeze,.087f+.035f*Life);
     if(IsValid(Room))Room->SetVolumeMultiplier(.002f+.071f*ShelterMix);
 }

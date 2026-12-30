@@ -366,6 +366,16 @@ void ARambler::Tick(float DT)
     if(Pack && !FParse::Param(FCommandLine::Get(),TEXT("trailcheck"))){if(Press(EKeys::One))Consume(0);if(Press(EKeys::Two))Consume(1);if(Press(EKeys::Three))Consume(2);if(Press(EKeys::Four))Consume(3);return;}
     if (Press(EKeys::Escape))
         UKismetSystemLibrary::QuitGame(this, P, EQuitPreference::Quit, false);
+    if(Press(EKeys::M)){
+        if(auto *Audio=GetWorld()->GetGameState<AHollowSky>()){
+            Audio->MuteBirds=!Audio->MuteBirds;
+            if(Audio->MuteBirds && IsValid(Audio->Birds))Audio->Birds->Stop();
+            Audio->NextCall=.35f;
+            GConfig->SetBool(TEXT("Nite.Audio"),TEXT("MuteBirds"),Audio->MuteBirds,GGameUserSettingsIni);
+            GConfig->Flush(false,GGameUserSettingsIni);
+            Note=Audio->MuteBirds?TEXT("Bird calls   /   Off"):TEXT("Bird calls   /   On");NoteTime=2;
+        }
+    }
     if (Press(EKeys::H))
     {
         Help = Elapsed > 22 || !Help;
@@ -537,7 +547,7 @@ void ARouteHUD::DrawHUD()
         DrawRect(FLinearColor(0, 0, 0, .61), 27 * U, H - 72 * U, 686 * U, 52 * U);
         Text(TEXT("E  Use     F  Beam     WASD  Walk     Shift  Run     B  Cabin     R  Road     Esc  Quit"),
              40, H / U - 65, .98, Ink);
-        Text(TEXT("Tab  Backpack     T  Watch     1-4  Time     - / +  Mouse speed     H  Controls"), 40, H / U - 45,
+        Text(TEXT("Tab  Backpack     T  Watch     M  Birds     1-4  Time     - / +  Mouse speed     H  Controls"), 40, H / U - 45,
              .92, Gold);
     }
 }

@@ -38,6 +38,9 @@ class AHollowSky : public AGameStateBase
     UPROPERTY() TMap<FString,TObjectPtr<class USoundWave>> Sounds;
     UPROPERTY() TObjectPtr<class USoundAttenuation> Range;
     int Previous[7]={};
+    bool MuteBirds=false;
+    float NextCall=5;
+    TArray<int32> Calls;
     float MixTime=0,ShelterMix=0,EventIn=14,Hush=0;
     bool WasInside=false;
     FVector EventPoint=FVector::ZeroVector;

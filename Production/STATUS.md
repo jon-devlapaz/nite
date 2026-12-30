@@ -13,3 +13,6 @@ Launch `Play NITE.command` (windowed Unreal editor game, not packaged). Home bas
 
 1. Headphone and speaker A/B: four openings, ten blind trials. Check step cadence, bag and exterior-door levels; keep radio legible. Test reduced dynamic range and directional captions. Capture longer mixed walking sessions before tuning master gain.
 2. Physical quick slots, bag and storage → cancellable workbench actions → boards and ward → Visitor → full night, death/restart, saves. Prove an interesting first night before expanding town. Check network authority at each step.
+
+### Bird feedback pass
+The five-chirp synthetic Day loop sounded unnatural. Replaced with nine nonlooping CC0 excerpts; random 12–29 s spacing, spatialized, M toggles a saved local preference. Night insects unchanged. Do not reactivate Day.
