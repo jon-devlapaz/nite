@@ -20,15 +20,62 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
+#include "RHI.h"
+#include "RenderTimer.h"
+#include "RenderingThread.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "ShaderCompiler.h"
+#include <atomic>
 #include "UObject/UObjectGlobals.h"
 #include "UnrealClient.h"
 #if PLATFORM_MAC
 #include <mach/mach.h>
+#include "Mac/MacSystemIncludes.h"
+#import <QuartzCore/CAMetalLayer.h>
+#include <objc/runtime.h>
 #endif
 DEFINE_LOG_CATEGORY_STATIC(LogTrial, Display, All);
+#if PLATFORM_MAC
+// Unreal turns display sync back on before every present of a windowed game (MetalViewport.cpp),
+// which hides any speed above the refresh rate. These make the game's Metal layer ignore that.
+static void IgnoreSync(id, SEL, BOOL) {}
+// How often the layer was checked, and how often sync was still on afterwards. Written to raw.json.
+static std::atomic<int32> SyncChecks{0}, SyncStillOn{0};
+static void FreeLayers(NSView *View)
+{
+    if ([View.layer isKindOfClass:[CAMetalLayer class]])
+    {
+        CAMetalLayer *Layer = (CAMetalLayer *)View.layer;
+        UE_LOG(LogTrial, Display, TEXT("TRIAL display sync was %d, drawable %.0fx%.0f"), int(Layer.displaySyncEnabled),
+               Layer.drawableSize.width, Layer.drawableSize.height);
+        static Class Free = nil;
+        if (!Free)
+        {
+            Free = objc_allocateClassPair(object_getClass(Layer), "NiteTrialLayer", 0);
+            class_addMethod(Free, @selector(setDisplaySyncEnabled:), (IMP)IgnoreSync, "v@:B");
+            objc_registerClassPair(Free);
+        }
+        if (object_getClass(Layer) != Free)
+        {
+            Layer.displaySyncEnabled = NO;
+            object_setClass(Layer, Free);
+        }
+        ++SyncChecks;
+        SyncStillOn += Layer.displaySyncEnabled ? 1 : 0;
+        UE_LOG(LogTrial, Display, TEXT("TRIAL display sync is now %d"), int(Layer.displaySyncEnabled));
+    }
+    for (NSView *Child in View.subviews)
+        FreeLayers(Child);
+}
+static void TurnOffDisplaySync()
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        for (NSWindow *Window in [NSApp windows])
+            FreeLayers(Window.contentView);
+    });
+}
+#endif
 namespace
 {
 struct FKey7
@@ -104,7 +151,7 @@ class FNiteTrialModule : public IModuleInterface
     TArray<FLeg> Legs, Views;
     TSharedRef<FJsonObject> Result = MakeShared<FJsonObject>();
     TArray<TSharedPtr<FJsonValue>> Measured, Recorded;
-    FDelegateHandle TickHandle, AfterHandle, FrameHandle;
+    FDelegateHandle TickHandle, AfterHandle, FrameHandle, RenderHandle;
     TSharedPtr<FQuiet> Quiet;
     FVector WantPlace = FVector::ZeroVector;
     FRotator WantView = FRotator::ZeroRotator;
@@ -115,6 +162,10 @@ class FNiteTrialModule : public IModuleInterface
     double ScaleMin = 1e9, LateCompile = 0;
     int32 Leg = 0, Pass = 0, Shot = 0, LastShot = -1, StartFrame = 0;
     TArray<float> Frames;
+    // Render thread intervals, and the work done per frame whatever the display is doing.
+    TArray<float> RenderFrames, GpuWork, GameWork, RenderWork;
+    std::atomic<bool> RenderSampling{false};
+    double LastRender = 0;
     // Stills and video start at a fixed world time, so wind and idle motion match between versions.
     static constexpr double Anchor = 90, ViewHold = 6;
 
@@ -135,12 +186,14 @@ class FNiteTrialModule : public IModuleInterface
         TickHandle = FWorldDelegates::OnWorldPreActorTick.AddRaw(this, &FNiteTrialModule::Step);
         AfterHandle = FWorldDelegates::OnWorldPostActorTick.AddRaw(this, &FNiteTrialModule::Verify);
         FrameHandle = FCoreDelegates::OnEndFrame.AddRaw(this, &FNiteTrialModule::EndFrame);
+        RenderHandle = FCoreDelegates::OnEndFrameRT.AddRaw(this, &FNiteTrialModule::EndRender);
     }
     void ShutdownModule() override
     {
         FWorldDelegates::OnWorldPreActorTick.Remove(TickHandle);
         FWorldDelegates::OnWorldPostActorTick.Remove(AfterHandle);
         FCoreDelegates::OnEndFrame.Remove(FrameHandle);
+        FCoreDelegates::OnEndFrameRT.Remove(RenderHandle);
     }
 
   private:
@@ -270,11 +323,17 @@ class FNiteTrialModule : public IModuleInterface
         if (!LegStart)
         {
             LegStart = Now;
+#if PLATFORM_MAC
+            TurnOffDisplaySync();
+#endif
             SetHour(Pawn, L.Hour);
             SetLamp(Pawn, L.Lamp);
             Sampling = Pass == 1;
-            Frames.Reset();
-            LastFrame = 0;
+            FlushRenderingCommands();
+            for (TArray<float> *A : {&Frames, &RenderFrames, &GpuWork, &GameWork, &RenderWork})
+                A->Reset();
+            LastFrame = LastRender = 0;
+            RenderSampling = Sampling;
         }
         const double T = Now - LegStart;
         Place(PC, Pawn, L.At(T));
@@ -285,12 +344,21 @@ class FNiteTrialModule : public IModuleInterface
         // First pass warms caches and is not counted.
         if (Pass == 1)
         {
-            TArray<TSharedPtr<FJsonValue>> Values;
-            for (float F : Frames)
-                Values.Add(MakeShared<FJsonValueNumber>(F));
+            RenderSampling = false;
+            FlushRenderingCommands();
             auto O = MakeShared<FJsonObject>();
             O->SetStringField(TEXT("name"), L.Name);
-            O->SetArrayField(TEXT("frame_ms"), Values);
+            auto Put = [&O](const TCHAR *Field, const TArray<float> &From) {
+                TArray<TSharedPtr<FJsonValue>> Values;
+                for (float F : From)
+                    Values.Add(MakeShared<FJsonValueNumber>(F));
+                O->SetArrayField(Field, Values);
+            };
+            Put(TEXT("frame_ms"), Frames);
+            Put(TEXT("render_frame_ms"), RenderFrames);
+            Put(TEXT("gpu_work_ms"), GpuWork);
+            Put(TEXT("game_work_ms"), GameWork);
+            Put(TEXT("render_work_ms"), RenderWork);
             Measured.Add(MakeShared<FJsonValueObject>(O));
             ++Leg;
         }
@@ -383,6 +451,15 @@ class FNiteTrialModule : public IModuleInterface
             Write();
         }
     }
+    void EndRender()
+    {
+        if (!RenderSampling)
+            return;
+        const double Now = FPlatformTime::Seconds();
+        if (LastRender)
+            RenderFrames.Add(float((Now - LastRender) * 1000));
+        LastRender = Now;
+    }
     void EndFrame()
     {
         if (Done || !Ready || Mode != EMode::Perf)
@@ -391,7 +468,12 @@ class FNiteTrialModule : public IModuleInterface
         if (Sampling)
         {
             if (LastFrame)
+            {
                 Frames.Add(float((Now - LastFrame) * 1000));
+                GpuWork.Add(FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+                GameWork.Add(FPlatformTime::ToMilliseconds(GGameThreadTime));
+                RenderWork.Add(FPlatformTime::ToMilliseconds(GRenderThreadTime));
+            }
             LastFrame = Now;
         }
         if (Now > MemoryNext)
@@ -411,6 +493,12 @@ class FNiteTrialModule : public IModuleInterface
     void Finish()
     {
         Done = true;
+#if PLATFORM_MAC
+        if (Mode == EMode::Perf)
+            TurnOffDisplaySync(); // Logs the state once more at the end of the run.
+        Result->SetNumberField(TEXT("display_sync_checks"), SyncChecks.load());
+        Result->SetNumberField(TEXT("display_sync_still_on"), SyncStillOn.load());
+#endif
         const FIntPoint Size = OutputSize();
         Result->SetNumberField(TEXT("disturbed_frames"), Disturbed);
         Result->SetNumberField(TEXT("wrong_size_frames"), WrongSize);

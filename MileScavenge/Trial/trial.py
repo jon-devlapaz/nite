@@ -106,6 +106,8 @@ def problems(raw):
         bad.append(f"something moved the camera on {raw['disturbed_frames']:.0f} frames")
     if raw['frames_while_compiling']:
         bad.append(f"{raw['frames_while_compiling']:.0f} frames overlapped shader or asset compiling")
+    if raw['legs'] and platform.system() == 'Darwin' and (not raw.get('display_sync_checks') or raw.get('display_sync_still_on')):
+        bad.append('display sync could not be confirmed off')
     if raw['vsync']:
         bad.append('VSync was on')
     for l in raw['legs']:
