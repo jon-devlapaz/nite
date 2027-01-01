@@ -17,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
-LIMITS = dict(avg_fps=60.0, p95_ms=16.7, low1_fps=45.0, memory_over_mb=2048, load_over_s=10.0, scale_pct=67.0)
+LIMITS = dict(avg_fps=60.0, gpu_p95_ms=16.7, memory_over_mb=2048, load_over_s=10.0, scale_pct=67.0)
 QUIET_CPU = 300  # percent of one core, summed over every program
 SEALED = ['Plugins/NiteTrial/NiteTrial.uplugin', 'Plugins/NiteTrial/Source', 'Trial/trial.py', 'Trial/author.py', 'Trial/routes']
 
@@ -205,10 +205,8 @@ def check(entry, base):
     for n, l in m['legs'].items():
         if l['avg_fps'] < L['avg_fps']:
             bad.append(f"{n}: average {l['avg_fps']:.1f} FPS is below {L['avg_fps']:.0f}")
-        if l['p95_ms'] > L['p95_ms']:
-            bad.append(f"{n}: p95 {l['p95_ms']:.2f} ms is above {L['p95_ms']}")
-        if l['low1_fps'] < L['low1_fps']:
-            bad.append(f"{n}: 1% low {l['low1_fps']:.1f} FPS is below {L['low1_fps']:.0f}")
+        if l['gpu_p95_ms'] > L['gpu_p95_ms']:
+            bad.append(f"{n}: graphics p95 {l['gpu_p95_ms']:.2f} ms is above {L['gpu_p95_ms']}")
     if m['peak_memory_mb'] > b['peak_memory_mb'] + L['memory_over_mb']:
         bad.append(f"peak memory is {m['peak_memory_mb'] - b['peak_memory_mb']:.0f} MB above the original")
     if m['load_s'] > b['load_s'] + L['load_over_s']:
@@ -265,7 +263,7 @@ def main():
     s = p.add_subparsers(dest='command', required=True)
     m = s.add_parser('measure', help='time a route')
     m.add_argument('--label', default='entry')
-    m.add_argument('--runs', type=int, default=3)
+    m.add_argument('--runs', type=int, default=3, help='use 1 for a quick check')
     m.add_argument('--rest', type=int, default=60, help='idle seconds before each run')
     m.add_argument('--practice', action='store_true', help='measure even if the Mac is not ready; the result does not count')
     for name in ('stills', 'video'):

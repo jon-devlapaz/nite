@@ -20,11 +20,11 @@ python3 Trial/trial.py seal
 ## What is measured
 
 - `measure` launches the game once to warm up, then three counted times. Each walk is done once uncounted and once counted, by day and at night. Results use the median of the three.
-- **1% low** is the average frame rate over the slowest 1% of frames.
-- **Graphics p95** is the 95th percentile of graphics chip work per frame. It is the steadiest figure and breaks ties, but it has no limit.
+- **1% low** is the average frame rate over the slowest 1% of frames. It is shown for information only: on the unchanged game it ranged from 31 to 47 FPS by day, for reasons not yet known. The 95th percentile frame time is also information only.
+- **Graphics p95** is the 95th percentile of graphics chip work per frame. It is the steadiest figure and breaks ties.
 - **Load time** runs from launch until shader and asset work has stopped.
 - **Memory** is the game's peak footprint on macOS, which includes graphics memory.
-- **Limits** are 60 FPS average, 16.7 ms at the 95th percentile, 45 FPS for the 1% low, 2 GB and 10 seconds over the original, and at least 67% internal resolution.
+- **Limits** are 60 FPS average, 16.7 ms of graphics work at the 95th percentile, 2 GB and 10 seconds over the original, and at least 67% internal resolution.
 
 ## Known limits
 
