@@ -1,0 +1,8 @@
+{
+ "FileVersion": 3,
+ "FriendlyName": "Nite shared speed test",
+ "Description": "Measures frame times, memory and load time on a fixed route. Idle unless -NiteTrial is given.",
+ "Category": "Testing",
+ "EnabledByDefault": true,
+ "Modules": [{"Name": "NiteTrial", "Type": "Runtime", "LoadingPhase": "Default"}]
+}
