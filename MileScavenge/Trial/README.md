@@ -2,7 +2,7 @@
 
 Measures any version of Nite the same way. The test lives in `Plugins/NiteTrial` and this folder, does not change game code, and does nothing during normal play.
 
-Needs the Mac plugged in, Low Power Mode off, no other Unreal window open, and FFmpeg for video. From `MileScavenge`:
+Needs the Mac plugged in, Low Power Mode off, no other Unreal window open, and FFmpeg for video. It runs full screen and ignores the mouse and keyboard, because a windowed game on a Mac is locked to the display's refresh rate. A run is marked invalid if the frame rate looks locked, the camera is moved or the window changes size. From `MileScavenge`:
 
 ```bash
 Tools/ue.sh build

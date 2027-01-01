@@ -43,6 +43,11 @@ def stats(ms):
                 low1_fps=1000 * len(worst) / sum(worst))
 
 
+def capped(ms):
+    """True when most frames sit within 2% of a common display refresh interval."""
+    return any(sum(abs(x - 1000 / hz) < 20 / hz for x in ms) > .8 * len(ms) for hz in (60, 120))
+
+
 def shell(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
 
@@ -64,7 +69,7 @@ def power():
 def launch(mode, out, route=None, extra=(), timeout=900):
     out.mkdir(parents=True, exist_ok=True)
     (out / 'raw.json').unlink(missing_ok=True)
-    cmd = ['bash', str(PROJECT / 'Tools/ue.sh'), '-game', '-windowed', '-ResX=2560', '-ResY=1440', '-ForceRes', '-NoVSync',
+    cmd = ['bash', str(PROJECT / 'Tools/ue.sh'), '-game', '-windowed' if mode == 'record' else '-fullscreen', '-ResX=2560', '-ResY=1440', '-ForceRes', '-NoVSync',
            '-NoScreenMessages', '-stdout', '-FullStdOutLogOutput', f'-NiteTrial={mode}', f'-TrialOut={out}', *extra]
     if route:
         cmd.append(f'-TrialRoute={Path(route).resolve()}')
@@ -95,10 +100,17 @@ def problems(raw):
     bad = []
     if (raw['width'], raw['height']) != (2560, 1440):
         bad.append(f"output was {raw['width']}x{raw['height']}, not 2560x1440")
+    if raw['wrong_size_frames']:
+        bad.append(f"the window was the wrong size for {raw['wrong_size_frames']:.0f} frames")
+    if raw['disturbed_frames']:
+        bad.append(f"something moved the camera on {raw['disturbed_frames']:.0f} frames")
     if raw['frames_while_compiling']:
         bad.append(f"{raw['frames_while_compiling']:.0f} frames overlapped shader or asset compiling")
     if raw['vsync']:
         bad.append('VSync was on')
+    for l in raw['legs']:
+        if capped(l['frame_ms']):
+            bad.append(f"{l['name']}: frame rate looks locked to the display, so the real speed is unknown")
     return bad
 
 
@@ -177,19 +189,22 @@ def pictures(a):
     out = Path(a.out).resolve()
     step = ['-UseFixedTimeStep', '-FPS=60']
     if a.command == 'stills':
-        launch('stills', out, a.route, step)
+        raw = launch('stills', out, a.route, step)
         want = len(json.loads(Path(a.route).read_text())['views'])
         got = sorted(out.glob('still_*.png'))
     else:
         for old in out.glob('frame_*.png'):
             old.unlink()
-        launch('video', out, a.route, step, 3600)
+        raw = launch('video', out, a.route, step, 3600)
         want = None
         got = sorted(out.glob('frame_*.png'))
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', str(out / 'frame_%05d.png'), '-c:v', 'libx264',
                         '-crf', '14', '-pix_fmt', 'yuv420p', str(out / 'walk.mp4')], check=True)
     if not got or want and len(got) != want:
         raise SystemExit(f'Expected {want or "some"} images and found {len(got)}.')
+    bad = problems(raw)
+    if bad:
+        raise SystemExit('These images are not usable: ' + '; '.join(bad))
     print(f'{len(got)} images in {out}')
 
 

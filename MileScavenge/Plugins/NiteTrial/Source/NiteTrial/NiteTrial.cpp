@@ -6,6 +6,8 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "Framework/Application/IInputProcessor.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/HUD.h"
@@ -79,6 +81,20 @@ bool Busy()
     return IsAsyncLoading() || (GShaderCompilingManager && GShaderCompilingManager->GetNumRemainingJobs() > 0) ||
            FAssetCompilingManager::Get().GetNumRemainingAssets() > 0;
 }
+// Swallows mouse and keyboard, so touching the Mac can't move the camera during a run.
+class FQuiet : public IInputProcessor
+{
+  public:
+    virtual void Tick(const float, FSlateApplication &, TSharedRef<ICursor>) override {}
+    virtual bool HandleKeyDownEvent(FSlateApplication &, const FKeyEvent &) override { return true; }
+    virtual bool HandleKeyUpEvent(FSlateApplication &, const FKeyEvent &) override { return true; }
+    virtual bool HandleAnalogInputEvent(FSlateApplication &, const FAnalogInputEvent &) override { return true; }
+    virtual bool HandleMouseMoveEvent(FSlateApplication &, const FPointerEvent &) override { return true; }
+    virtual bool HandleMouseButtonDownEvent(FSlateApplication &, const FPointerEvent &) override { return true; }
+    virtual bool HandleMouseButtonUpEvent(FSlateApplication &, const FPointerEvent &) override { return true; }
+    virtual bool HandleMouseButtonDoubleClickEvent(FSlateApplication &, const FPointerEvent &) override { return true; }
+    virtual bool HandleMouseWheelOrGestureEvent(FSlateApplication &, const FPointerEvent &, const FPointerEvent *) override { return true; }
+};
 } // namespace
 class FNiteTrialModule : public IModuleInterface
 {
@@ -88,7 +104,12 @@ class FNiteTrialModule : public IModuleInterface
     TArray<FLeg> Legs, Views;
     TSharedRef<FJsonObject> Result = MakeShared<FJsonObject>();
     TArray<TSharedPtr<FJsonValue>> Measured, Recorded;
-    FDelegateHandle TickHandle, FrameHandle;
+    FDelegateHandle TickHandle, AfterHandle, FrameHandle;
+    TSharedPtr<FQuiet> Quiet;
+    FVector WantPlace = FVector::ZeroVector;
+    FRotator WantView = FRotator::ZeroRotator;
+    int32 Disturbed = 0, WrongSize = 0;
+    bool Aimed = false;
     bool Ready = false, Sampling = false, Done = false, Placed = false;
     double IdleSince = 0, LegStart = 0, LastFrame = 0, MemoryNext = 0, PeakMemory = 0, RecordNext = 0;
     double ScaleMin = 1e9, LateCompile = 0;
@@ -112,11 +133,13 @@ class FNiteTrialModule : public IModuleInterface
             return;
         }
         TickHandle = FWorldDelegates::OnWorldPreActorTick.AddRaw(this, &FNiteTrialModule::Step);
+        AfterHandle = FWorldDelegates::OnWorldPostActorTick.AddRaw(this, &FNiteTrialModule::Verify);
         FrameHandle = FCoreDelegates::OnEndFrame.AddRaw(this, &FNiteTrialModule::EndFrame);
     }
     void ShutdownModule() override
     {
         FWorldDelegates::OnWorldPreActorTick.Remove(TickHandle);
+        FWorldDelegates::OnWorldPostActorTick.Remove(AfterHandle);
         FCoreDelegates::OnEndFrame.Remove(FrameHandle);
     }
 
@@ -172,10 +195,29 @@ class FNiteTrialModule : public IModuleInterface
         struct { bool On; } P{On};
         Call(Pawn, TEXT("SetLamp"), &P);
     }
-    static void Place(APlayerController *PC, APawn *Pawn, const FKey7 &K)
+    void Place(APlayerController *PC, APawn *Pawn, const FKey7 &K)
     {
         Pawn->SetActorLocation(FVector(K.X, K.Y, K.Z), false, nullptr, ETeleportType::TeleportPhysics);
         PC->SetControlRotation(FRotator(K.Pitch, K.Yaw, 0));
+        WantPlace = FVector(K.X, K.Y, K.Z);
+        WantView = FRotator(K.Pitch, K.Yaw, 0);
+        Aimed = true;
+    }
+    static FIntPoint OutputSize()
+    {
+        return GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint(0, 0);
+    }
+    // Counts frames where the game moved the camera or the window changed size after the test set them.
+    void Verify(UWorld *World, ELevelTick, float)
+    {
+        if (Done || !Ready || !Aimed || !World || !World->IsGameWorld())
+            return;
+        const APlayerController *PC = World->GetFirstPlayerController();
+        const APawn *Pawn = PC ? PC->GetPawn() : nullptr;
+        if (!Pawn)
+            return;
+        Disturbed += !Pawn->GetActorLocation().Equals(WantPlace, 1.) || !PC->GetControlRotation().Equals(WantView, .05);
+        WrongSize += OutputSize() != FIntPoint(2560, 1440);
     }
     void Step(UWorld *World, ELevelTick, float)
     {
@@ -189,6 +231,11 @@ class FNiteTrialModule : public IModuleInterface
         {
             Record(World, PC, Pawn);
             return;
+        }
+        if (!Quiet && FSlateApplication::IsInitialized())
+        {
+            Quiet = MakeShared<FQuiet>();
+            FSlateApplication::Get().RegisterInputPreProcessor(Quiet, 0);
         }
         if (PC->MyHUD)
             PC->MyHUD->bShowHUD = false;
@@ -352,7 +399,8 @@ class FNiteTrialModule : public IModuleInterface
             MemoryNext = Now + .25;
             PeakMemory = FMath::Max(PeakMemory, Footprint());
         }
-        if (static IConsoleVariable *Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+        static IConsoleVariable *Scale = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+        if (Scale)
             ScaleMin = FMath::Min(ScaleMin, double(Scale->GetFloat()));
     }
     static double CVar(const TCHAR *Name)
@@ -363,9 +411,9 @@ class FNiteTrialModule : public IModuleInterface
     void Finish()
     {
         Done = true;
-        FIntPoint Size(0, 0);
-        if (GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport)
-            Size = GEngine->GameViewport->Viewport->GetSizeXY();
+        const FIntPoint Size = OutputSize();
+        Result->SetNumberField(TEXT("disturbed_frames"), Disturbed);
+        Result->SetNumberField(TEXT("wrong_size_frames"), WrongSize);
         Result->SetNumberField(TEXT("width"), Size.X);
         Result->SetNumberField(TEXT("height"), Size.Y);
         Result->SetNumberField(TEXT("screen_percentage_min"), Mode == EMode::Perf ? ScaleMin : CVar(TEXT("r.ScreenPercentage")));
