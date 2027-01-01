@@ -18,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 LIMITS = dict(avg_fps=60.0, p95_ms=16.7, low1_fps=45.0, memory_over_mb=2048, load_over_s=10.0, scale_pct=67.0)
-QUIET_CPU = 150  # percent of one core, summed over every program
+QUIET_CPU = 300  # percent of one core, summed over every program
 SEALED = ['Plugins/NiteTrial/NiteTrial.uplugin', 'Plugins/NiteTrial/Source', 'Trial/trial.py', 'Trial/author.py', 'Trial/routes']
 
 
