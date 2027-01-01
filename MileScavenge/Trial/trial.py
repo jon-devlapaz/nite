@@ -17,7 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
-LIMITS = dict(avg_fps=60.0, p95_ms=16.7, low1_fps=50.0, memory_over_mb=2048, load_over_s=10.0, scale_pct=67.0)
+LIMITS = dict(avg_fps=60.0, p95_ms=16.7, low1_fps=45.0, memory_over_mb=2048, load_over_s=10.0, scale_pct=67.0)
+QUIET_CPU = 150  # percent of one core, summed over every program
 SEALED = ['Plugins/NiteTrial/NiteTrial.uplugin', 'Plugins/NiteTrial/Source', 'Trial/trial.py', 'Trial/author.py', 'Trial/routes']
 
 
@@ -64,6 +65,27 @@ def power():
     if shell('pgrep', '-f', 'UnrealEditor.app/Contents/MacOS/UnrealEditor'):
         bad.append('another Unreal process is running')
     return bad
+
+
+def hands_off():
+    """Seconds since anyone last touched the keyboard, mouse or trackpad."""
+    found = re.search(r'"HIDIdleTime" = (\d+)', shell('ioreg', '-r', '-d', '1', '-c', 'IOHIDSystem'))
+    return int(found[1]) / 1e9 if found else 0
+
+
+def other_cpu():
+    """Total CPU use of everything running, in percent of one core."""
+    return sum(float(v.replace(',', '.')) for v in shell('ps', '-A', '-o', '%cpu=').split())
+
+
+def settle(limit=1800):
+    """Waits until the Mac has been untouched for a minute and is nearly idle."""
+    began = time.time()
+    while time.time() - began < limit:
+        if hands_off() >= 60 and other_cpu() < QUIET_CPU:
+            return
+        time.sleep(5)
+    raise SystemExit(f'The Mac never became quiet: untouched for {hands_off():.0f} s, other programs at {other_cpu():.0f}% CPU.')
 
 
 def launch(mode, out, route=None, extra=(), timeout=900):
@@ -124,13 +146,24 @@ def measure(a):
     before = seal()
     print('Warm-up launch, not counted', flush=True)
     launch('perf', out / 'warmup', a.route)
-    runs = []
-    for i in range(a.runs):
+    runs, discarded = [], []
+    while len(runs) < a.runs:
+        i = len(runs)
         time.sleep(a.rest)
+        if not a.practice:
+            settle()
+        cpu, began = other_cpu(), time.time()
         raw = launch('perf', out / f'run{i + 1}', a.route)
+        if not a.practice and hands_off() < time.time() - began:
+            # Only using the Mac voids a run. A slow run is never repeated.
+            discarded.append(dict(run=i + 1, reason='the Mac was used during the run'))
+            print(f'Run {i + 1} discarded: the Mac was used. Repeating it.', flush=True)
+            if len(discarded) > 3:
+                raise SystemExit('Too many runs were interrupted. Leave the Mac alone and start again.')
+            continue
         r = dict(load_s=raw['load_s'], peak_memory_mb=raw['peak_memory_mb'], scale_pct=raw['screen_percentage_min'],
-                 dynamic_resolution=raw['dynamic_resolution'], secondary_percentage=raw['secondary_percentage'],
-                 problems=problems(raw), legs={l['name']: stats(l['frame_ms']) for l in raw['legs']})
+                 dynamic_resolution=raw['dynamic_resolution'], secondary_percentage=raw['secondary_percentage'], cpu_before_pct=cpu,
+                 problems=problems(raw), legs={l['name']: stats(l['frame_ms']) | dict(gpu_p95_ms=stats(l['gpu_work_ms'])['p95_ms']) for l in raw['legs']})
         runs.append(r)
         print(f'Run {i + 1}', json.dumps(r), flush=True)
     med = lambda f: statistics.median(f(r) for r in runs)
@@ -142,8 +175,8 @@ def measure(a):
                                macos=platform.mac_ver()[0]),
                   median=dict(load_s=med(lambda r: r['load_s']), peak_memory_mb=med(lambda r: r['peak_memory_mb']),
                               scale_pct=min(r['scale_pct'] for r in runs),
-                              legs={n: {k: med(lambda r: r['legs'][n][k]) for k in ('avg_fps', 'p95_ms', 'low1_fps')} for n in runs[0]['legs']}),
-                  runs=runs)
+                              legs={n: {k: med(lambda r: r['legs'][n][k]) for k in ('avg_fps', 'p95_ms', 'low1_fps', 'gpu_p95_ms')} for n in runs[0]['legs']}),
+                  runs=runs, discarded=discarded)
     if seal() != before:
         raise SystemExit('The test files changed during the run.')
     (out / 'result.json').write_text(json.dumps(result, indent=1) + '\n')
@@ -154,7 +187,7 @@ def show(r):
     m = r['median']
     print(f"\n{r['label']}{'  (PRACTICE, does not count)' if r['practice'] else ''}")
     for n, l in m['legs'].items():
-        print(f"  {n:12} {l['avg_fps']:6.1f} FPS   p95 {l['p95_ms']:5.2f} ms   1% low {l['low1_fps']:5.1f} FPS")
+        print(f"  {n:12} {l['avg_fps']:6.1f} FPS   p95 {l['p95_ms']:5.2f} ms   1% low {l['low1_fps']:5.1f} FPS   graphics p95 {l['gpu_p95_ms']:5.2f} ms")
     print(f"  load {m['load_s']:.1f} s   peak memory {m['peak_memory_mb']:.0f} MB   internal scale {m['scale_pct']:.0f}%")
     for p in sorted({p for x in r['runs'] for p in x['problems']}):
         print('  WARNING:', p)

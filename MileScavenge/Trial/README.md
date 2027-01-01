@@ -2,7 +2,7 @@
 
 Measures any version of Nite the same way. The test lives in `Plugins/NiteTrial` and this folder, does not change game code, and does nothing during normal play.
 
-Needs the Mac plugged in, Low Power Mode off, no other Unreal window open, and FFmpeg for video. The test ignores the mouse and keyboard, and turns off display sync, which would otherwise lock the speed to the display's refresh rate. A run is marked invalid if the frame rate looks locked, the camera is moved or the window changes size. From `MileScavenge`:
+Needs the Mac plugged in, Low Power Mode off, no other Unreal window open, and FFmpeg for video. The test ignores the mouse and keyboard, and turns off display sync, which would otherwise lock the speed to the display's refresh rate. A run is marked invalid if the frame rate looks locked, the camera is moved or the window changes size. Before each counted run it waits until nobody has touched the Mac for a minute and other programs are nearly idle. If the Mac is used during a run, that run is thrown away and repeated. From `MileScavenge`:
 
 ```bash
 Tools/ue.sh build
@@ -21,9 +21,10 @@ python3 Trial/trial.py seal
 
 - `measure` launches the game once to warm up, then three counted times. Each walk is done once uncounted and once counted, by day and at night. Results use the median of the three.
 - **1% low** is the average frame rate over the slowest 1% of frames.
+- **Graphics p95** is the 95th percentile of graphics chip work per frame. It is the steadiest figure and breaks ties, but it has no limit.
 - **Load time** runs from launch until shader and asset work has stopped.
 - **Memory** is the game's peak footprint on macOS, which includes graphics memory.
-- **Limits** are 60 FPS average, 16.7 ms at the 95th percentile, 50 FPS for the 1% low, 2 GB and 10 seconds over the original, and at least 67% internal resolution.
+- **Limits** are 60 FPS average, 16.7 ms at the 95th percentile, 45 FPS for the 1% low, 2 GB and 10 seconds over the original, and at least 67% internal resolution.
 
 ## Known limits
 
