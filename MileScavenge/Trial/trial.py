@@ -69,7 +69,7 @@ def power():
 def launch(mode, out, route=None, extra=(), timeout=900):
     out.mkdir(parents=True, exist_ok=True)
     (out / 'raw.json').unlink(missing_ok=True)
-    cmd = ['bash', str(PROJECT / 'Tools/ue.sh'), '-game', '-windowed' if mode == 'record' else '-fullscreen', '-ResX=2560', '-ResY=1440', '-ForceRes', '-NoVSync',
+    cmd = ['bash', str(PROJECT / 'Tools/ue.sh'), '-game', '-windowed', '-ResX=2560', '-ResY=1440', '-ForceRes', '-NoVSync',
            '-NoScreenMessages', '-stdout', '-FullStdOutLogOutput', f'-NiteTrial={mode}', f'-TrialOut={out}', *extra]
     if route:
         cmd.append(f'-TrialRoute={Path(route).resolve()}')
